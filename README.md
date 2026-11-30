@@ -24,7 +24,7 @@ A filament stock in grams for Bambu Lab printers in Home Assistant. After every 
 - Extra for waste, added to every deduction (default 5 %).
 - Grams on the spool in each AMS slot, and a check when a print starts: a notification and an event when the filament in the AMS will not last, also for multicolour prints.
 - Low stock: a notification and a `binary_sensor` per filament when it drops below a threshold.
-- Dashboard card with search, Brand / Material / Colour filters, a total, and a dialog per filament (set the grams, add a full spool, manage barcodes).
+- Dashboard card with search, Brand / Material / Colour filters, a total, and a dialog per filament (set the grams, add a full spool, manage barcodes, pick the colour of the dot).
 - Barcode scanning to add a spool: the Home Assistant app scanner, the browser camera, or typing the code (works with a USB reader too). Numeric EAN / GTIN codes are checked, so a misread is rejected.
 - An unknown code is assigned once with three picks (Brand, Material, Colour); next time it is recognised. Optionally photograph the label and let an AI Task entity suggest the filament.
 - Your profiles come from the public `bambu_lab.get_filament_data` service of ha-bambulab: read at start, every 15 minutes and with a button.

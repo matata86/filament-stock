@@ -36,6 +36,7 @@ Karta ukazuje gramy, ne počet cívek: integrace eviduje jen gramy na filament a
 
 Klikni na filament, otevře se jeho dialog:
 
+- Barevná tečka je výběr barvy: kliknutím nastavíš barvu, kterou vidíš na cívce. Ikona zpět (popisek „Barva z tiskárny“) vrátí původní. Název ani filtr Barva se nemění.
 - **Zbývá gramů** a **Uložit** nastaví sklad na číslo, které zadáš, například po zvážení cívky.
 - **Přidat celou cívku (+1 000 g)** přičte hmotnost nové cívky (volba „Hmotnost nové cívky“).
 - **Čárové kódy** vypisují kódy přiřazené k filamentu. Tužka kód upraví (nový se přiřadí, starý odebere), křížek ho odebere.

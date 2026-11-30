@@ -349,6 +349,16 @@ class Stock:
         await self._store.async_save(self._data())
 
     @callback
+    def set_swatch(self, key: str, color: str) -> None:
+        """Colour of the dot picked by the user ('RRGGBB'); empty goes back to the printer's."""
+        meta = self.meta.setdefault(key, {})
+        meta.pop("swatch", None)
+        if color:
+            meta["swatch"] = color
+        self._save()
+        async_dispatcher_send(self.hass, self.signal_update)
+
+    @callback
     def remove_item(self, key: str) -> None:
         self.items.pop(key, None)
         self.meta.pop(key, None)

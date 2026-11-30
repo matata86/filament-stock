@@ -10,6 +10,7 @@ from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity import Entity
 
 from .const import DOMAIN
+from .logic import swatch
 
 
 class ItemEntity(Entity):
@@ -24,16 +25,20 @@ class ItemEntity(Entity):
         entry_id = stock.entry.entry_id
         self._attr_unique_id = f"{entry_id}_{key}_{self._attr_translation_key}"
         self._attr_translation_placeholders = {"item": stock.label(key)}
-        # Colour swatch shown in place of the icon.
-        if color := stock.meta.get(key, {}).get("color"):
-            self._attr_entity_picture = "data:image/svg+xml," + quote(
-                "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><circle cx='12' cy='12' r='10' "
-                f"fill='#{color}' stroke='#888' stroke-width='1.5'/></svg>"
-            )
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, entry_id)},
             name=stock.entry.title,
             entry_type=DeviceEntryType.SERVICE,
+        )
+
+    @property
+    def entity_picture(self) -> str | None:
+        """Colour swatch shown in place of the icon."""
+        if not (color := swatch(self.stock.meta.get(self.key, {}))):
+            return None
+        return "data:image/svg+xml," + quote(
+            "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><circle cx='12' cy='12' r='10' "
+            f"fill='#{color}' stroke='#888' stroke-width='1.5'/></svg>"
         )
 
     @property

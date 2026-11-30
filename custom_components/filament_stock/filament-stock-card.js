@@ -39,6 +39,9 @@ const CARD = {
     sync: "Reload profiles from ha-bambulab",
     synced: "Profiles loaded: {profiles} own, {new} new, {changed} changed.",
     low: "Running low",
+    color: "Change colour",
+    color_reset: "Colour from the printer",
+    color_saved: "Colour saved.",
   },
   cs: {
     title: "Filament",
@@ -65,6 +68,9 @@ const CARD = {
     sync: "Znovu načíst profily z ha-bambulab",
     synced: "Profily načtené: {profiles} vlastních, {new} nových, {changed} změněných.",
     low: "Dochází",
+    color: "Změnit barvu",
+    color_reset: "Barva z tiskárny",
+    color_saved: "Barva uložena.",
   },
 };
 
@@ -73,6 +79,11 @@ const DIALOG_CSS = `
         .fs-title { display:inline-flex; align-items:center; gap:10px; }
         .fs-dot { flex:none; width:28px; height:28px; border-radius:50%; border:2px solid var(--divider-color);
           box-sizing:border-box; background: var(--secondary-background-color); }
+        .fs-body input.fs-dot { flex:none; width:32px; height:32px; padding:0; overflow:hidden; cursor:pointer; }
+        .fs-body input.fs-dot::-webkit-color-swatch-wrapper { padding:0; }
+        .fs-body input.fs-dot::-webkit-color-swatch { border:none; border-radius:50%; }
+        .fs-body input.fs-dot::-moz-color-swatch { border:none; border-radius:50%; }
+        .fs-body .big ha-icon-button { --mdc-icon-button-size:36px; --mdc-icon-size:20px; color: var(--secondary-text-color); }
         .fs-body .big { display:flex; align-items:center; gap:12px; margin:0 0 4px; font-size:2rem; font-weight:500; font-variant-numeric: tabular-nums; }
         .fs-body .big small { font-size:.9rem; color: var(--warning-color); font-weight:400; margin-left:6px; }
         .fs-body .sec { margin-top:16px; font-size:.75rem; font-weight:600; letter-spacing:.02em;
@@ -489,7 +500,7 @@ class FilamentStockCard extends HTMLElement {
     const note = this._note ? `<div class="fs-note ${this._note.type}">${esc(this._note.text)}</div>` : "";
     const icon = (act, mdi, title, code) => `<ha-icon-button data-act="${act}" data-code="${esc(code)}" label="${esc(title)}" title="${esc(title)}"><ha-icon icon="${mdi}"></ha-icon></ha-icon-button>`;
     wrap.innerHTML = `
-        <div class="big"><span class="fs-dot" style="${item.hex ? `background:#${esc(item.hex)}` : ""}"></span>${this._num(item.grams)} g${item.low && item.grams > 0 ? `<small>${esc(t.low)}</small>` : ""}</div>
+        <div class="big"><input type="color" id="fs-color" class="fs-dot" value="#${esc(item.hex || "808080")}" aria-label="${esc(t.color)}" title="${esc(t.color)}">${this._num(item.grams)} g${item.low && item.grams > 0 ? `<small>${esc(t.low)}</small>` : ""}${item.picked ? icon("color_reset", "mdi:undo", t.color_reset, "") : ""}</div>
         <div class="sec">${esc(t.grams)}</div>
         <div class="line">
           <input id="fs-grams" type="number" inputmode="decimal" min="0" step="1" value="${item.grams}">
@@ -509,6 +520,7 @@ class FilamentStockCard extends HTMLElement {
         ${note}`;
     wrap.querySelectorAll("[data-act]").forEach((b) => b.addEventListener("click", () => this._act(b.dataset.act, b.dataset.code, item)));
     wrap.querySelector("#fs-grams").addEventListener("keydown", (e) => e.key === "Enter" && this._act("save", null, item));
+    wrap.querySelector("#fs-color").addEventListener("change", (e) => this._act("color", e.target.value, item));
     const edit = wrap.querySelector("#fs-edit");
     if (edit) {
       edit.focus();
@@ -534,6 +546,10 @@ class FilamentStockCard extends HTMLElement {
       if (act === "spool") {
         const res = await this._ws("spool", key);
         return done("ok", fill(t.spool_added, { g: this._num(item.spool), grams: this._num(res.grams) }));
+      }
+      if (act === "color" || act === "color_reset") {
+        await this._ws("color", { ...key, color: act === "color" ? code : "" });
+        return done("ok", t.color_saved);
       }
       if (act === "unlink") {
         await this._ws("barcode", { ...key, code, remove: true });

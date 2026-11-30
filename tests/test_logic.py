@@ -21,6 +21,8 @@ from logic import (  # noqa: E402
     item_label,
     profile_facts,
     slot_item,
+    swatch,
+    FACTS,
 )
 
 GREY, BLACK, TPU = "PETG_898989", "PETG_161616", "TPU_161616"
@@ -238,6 +240,14 @@ def test_loaded_and_shortage():
     # auto refill: a second slot with the same item adds to what is loaded
     assert shortages({"AMS 2 Tray 1": 1200.0}, slots, loaded) == {}
     assert shortages({"AMS 1 Tray 3": 5.0, "AMS 1 Tray 4": 5.0}, slots, loaded) == {"C": (5.0, 0.0)}
+
+
+def test_swatch():
+    assert swatch({}) is None
+    assert swatch({"color": "000000"}) == "000000"
+    assert swatch({"color": "000000", "swatch": "5A3A28"}) == "5A3A28"
+    # the printer's facts replace only FACTS, the picked colour survives
+    assert "swatch" not in FACTS
 
 
 if __name__ == "__main__":

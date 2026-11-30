@@ -19,7 +19,7 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.loader import async_get_integration
 
 from .const import CONF_AI, CONF_LOW, CONF_SPOOL, DOMAIN
-from .logic import clean_code, find_barcode, item_facets, label_match, label_prompt
+from .logic import clean_code, find_barcode, item_facets, label_match, label_prompt, swatch
 
 URL = f"/{DOMAIN}/panel.js"
 CARD_URL = f"/{DOMAIN}/filament-stock-card.js"
@@ -39,7 +39,7 @@ async def async_setup_panel(hass: HomeAssistant) -> None:
             StaticPathConfig(CARD_URL, str(here / "filament-stock-card.js"), False),
         ]
     )
-    for command in (ws_scan, ws_assign, ws_undo, ws_recognize, ws_items, ws_set, ws_spool, ws_barcode, ws_sync, ws_merge, ws_brands):
+    for command in (ws_scan, ws_assign, ws_undo, ws_recognize, ws_items, ws_set, ws_spool, ws_barcode, ws_color, ws_sync, ws_merge, ws_brands):
         websocket_api.async_register_command(hass, command)
     version = (await async_get_integration(hass, DOMAIN)).version
     # No sidebar panel: the card has the scan button (panel.js is only a module it imports).
@@ -245,7 +245,8 @@ def ws_items(hass: HomeAssistant, connection, msg) -> None:
                     "entry_id": stock.entry.entry_id,
                     "key": key,
                     **item_facets(key, meta, hass.config.language, stock.brands),
-                    "hex": meta.get("color"),
+                    "hex": swatch(meta),
+                    "picked": "swatch" in meta,
                     "grams": grams,
                     "low": grams < stock.option(CONF_LOW),
                     "spool": stock.option(CONF_SPOOL),
@@ -290,6 +291,17 @@ def ws_barcode(hass: HomeAssistant, connection, msg) -> None:
         if not msg["remove"]:
             stock.assign_barcode(msg["key"], code)
         connection.send_result(msg["id"], {"barcodes": stock.meta.get(msg["key"], {}).get("barcodes", [])})
+
+
+@websocket_api.websocket_command(
+    {vol.Required("type"): f"{DOMAIN}/color", **_KEY, vol.Required("color"): vol.Match(r"^(#[0-9a-fA-F]{6})?\Z")}
+)
+@callback
+def ws_color(hass: HomeAssistant, connection, msg) -> None:
+    """Set the colour of an item's dot; empty goes back to the colour from the printer."""
+    if stock := _find(hass, connection, msg):
+        stock.set_swatch(msg["key"], msg["color"][1:].upper())
+        connection.send_result(msg["id"], {})
 
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/sync"})

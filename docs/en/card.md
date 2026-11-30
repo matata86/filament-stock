@@ -36,6 +36,7 @@ The card shows grams, not a spool count: the integration keeps only grams per fi
 
 Click a filament to open its dialog:
 
+- The colour dot is a colour picker: click it to set the colour you see on the spool. The undo icon (tooltip "Colour from the printer") goes back. The name and the Colour filter do not change.
 - **Grams left** with **Save** sets the stock to the number you type, for example after weighing the spool.
 - **Add a full spool (+1,000 g)** adds the weight of a new spool (the option "Weight of a new spool").
 - **Barcodes** lists the codes linked to this filament. The pencil edits a code (the new one is linked, the old one removed), the cross removes it.

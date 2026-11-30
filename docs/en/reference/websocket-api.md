@@ -71,6 +71,10 @@ An unknown code returns the items it can be assigned to and whether an AI Task e
 
 `key` and `entry_id` are `null` when the AI found no matching item (a key that is not in your stock is discarded). Errors: `not_supported` when no AI Task entity is set, `invalid_format` for a bad or too large image, `ai_failed` when the AI Task call fails.
 
+## filament_stock/color
+
+`{entry_id, key, color}` sets the colour of the item's dot, `color` as `#RRGGBB`; an empty string goes back to the colour from the printer. Returns `{}`. Error `not_found` for an unknown item.
+
 ## filament_stock/sync
 
 No parameters. Reads the profile list from ha-bambulab now, for every loaded printer. Returns the sums:

@@ -7,6 +7,7 @@ from homeassistant.const import UnitOfMass
 
 from .const import CONF_SPOOL
 from .entity import ItemEntity, setup_items
+from .logic import swatch
 
 
 async def async_setup_entry(hass, entry, async_add_entities) -> None:
@@ -35,7 +36,7 @@ class StockNumber(ItemEntity, NumberEntity):
             "material": meta.get("material"),
             "brand": meta.get("brand"),
             "barcodes": meta.get("barcodes", []),
-            "color": f"#{meta['color']}" if meta.get("color") else None,
+            "color": f"#{color}" if (color := swatch(meta)) else None,
             "spools": round(self.grams / self.stock.option(CONF_SPOOL), 2),
         }
 

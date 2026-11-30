@@ -71,6 +71,10 @@ Neznámý kód vrátí položky, ke kterým ho jde přiřadit, a zda je nastaven
 
 `key` a `entry_id` jsou `null`, když AI nenašla odpovídající položku (klíč, který ve tvém skladu není, se zahodí). Chyby: `not_supported`, když není nastavená entita AI Task, `invalid_format` pro špatný nebo příliš velký obrázek, `ai_failed`, když volání AI Task selže.
 
+## filament_stock/color
+
+`{entry_id, key, color}` nastaví barvu tečky položky, `color` jako `#RRGGBB`; prázdný řetězec vrátí barvu z tiskárny. Vrací `{}`. Chyba `not_found` pro neznámou položku.
+
 ## filament_stock/sync
 
 Bez parametrů. Hned přečte seznam profilů z ha-bambulab, pro každou načtenou tiskárnu. Vrací součty:

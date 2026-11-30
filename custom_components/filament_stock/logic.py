@@ -16,6 +16,11 @@ def is_custom(key: str) -> bool:
     return not key.upper().startswith("GF")
 
 
+def swatch(meta: dict) -> str | None:
+    """Colour of the dot: the one picked by the user ('swatch'), else the one from the printer."""
+    return meta.get("swatch") or meta.get("color")
+
+
 def hex_color(color: str | None) -> str | None:
     """'#898989FF' -> '898989'."""
     col = (color or "").strip().lstrip("#")[:6].upper()
