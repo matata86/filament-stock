@@ -2,8 +2,9 @@
 
 Every release is listed with notes in the [GitHub releases](https://github.com/matata86/filament-stock/releases). This page lists what changed for users, one line per version.
 
-## 0.8.0
+## 0.8.0 – 0.8.1
 
+- **0.8.1:** fix: the colour picker in the filament dialog is round again, like the other dots.
 - **0.8.0:** the colour dot in the filament dialog is a colour picker, with a way back to the colour from the printer.
 
 ## 0.1.0 – 0.7.4

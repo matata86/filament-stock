@@ -2,8 +2,9 @@
 
 Každé vydání je s poznámkami v [GitHub releases](https://github.com/matata86/filament-stock/releases). Tato stránka uvádí, co se změnilo pro uživatele, jedním řádkem na verzi.
 
-## 0.8.0
+## 0.8.0 – 0.8.1
 
+- **0.8.1:** oprava: výběr barvy v dialogu filamentu je zase kulatý jako ostatní tečky.
 - **0.8.0:** barevná tečka v dialogu filamentu je výběr barvy, s návratem na barvu z tiskárny.
 
 ## 0.1.0 – 0.7.4
