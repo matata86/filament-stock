@@ -79,7 +79,8 @@ const DIALOG_CSS = `
         .fs-title { display:inline-flex; align-items:center; gap:10px; }
         .fs-dot { flex:none; width:28px; height:28px; border-radius:50%; border:2px solid var(--divider-color);
           box-sizing:border-box; background: var(--secondary-background-color); }
-        .fs-body input.fs-dot { flex:none; width:32px; height:32px; padding:0; overflow:hidden; cursor:pointer; }
+        .fs-body input.fs-dot { flex:none; width:32px; height:32px; padding:0; overflow:hidden; cursor:pointer;
+          border-radius:50%; border:2px solid var(--divider-color); }
         .fs-body input.fs-dot::-webkit-color-swatch-wrapper { padding:0; }
         .fs-body input.fs-dot::-webkit-color-swatch { border:none; border-radius:50%; }
         .fs-body input.fs-dot::-moz-color-swatch { border:none; border-radius:50%; }
