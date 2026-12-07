@@ -355,6 +355,38 @@ def tag_fresh(seen: tuple | None, now: float, ttl: float) -> bool:
     return bool(seen) and 0 <= now - seen[-1] <= ttl
 
 
+def pair_fresh(slots: list, tags: list, now: float, ttl: float) -> tuple[list, list, list]:
+    """Pair spools loaded into slots with NFC tags scanned around the same time, oldest first.
+
+    slots and tags hold (value, time); returns (pairs of values, slots left, tags left), stale ones dropped.
+    """
+    slots = [s for s in slots if tag_fresh(s, now, ttl)]
+    tags = [t for t in tags if tag_fresh(t, now, ttl)]
+    n = min(len(slots), len(tags))
+    return [(s[0], t[0]) for s, t in zip(slots[:n], tags[:n])], slots[n:], tags[n:]
+
+
+def filament_settings(key: str, meta: dict, profile: dict) -> dict | None:
+    """Data for bambu_lab.set_filament (without entity_id) that sets a slot to a stock item.
+
+    The profile (from ha-bambulab) gives the nozzle range; None without it, rather than a guessed range.
+    """
+    fid, _, key_color = key.partition("_")
+    low, high = profile.get("nozzle_temperature_range_low"), profile.get("nozzle_temperature_range_high")
+    material = meta.get("material") or profile.get("filament_type")
+    if not (low and high and material):
+        return None
+    # A built-in profile's item carries its colour in the key; the user's own profile keeps it in meta.
+    color = hex_color(key_color) or hex_color(meta.get("color")) or "FFFFFF"
+    return {
+        "tray_info_idx": fid,
+        "tray_color": f"{color}FF",
+        "tray_type": material,
+        "nozzle_temp_min": int(low),
+        "nozzle_temp_max": int(high),
+    }
+
+
 LABEL_LANGUAGES = {"cs": "Czech", "en": "English"}
 
 

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 import re
+import time
 from dataclasses import asdict, is_dataclass
 from datetime import timedelta
 
@@ -17,14 +18,16 @@ from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.event import async_track_state_change_event, async_track_time_interval
 from homeassistant.helpers.storage import Store
 
-from .const import CONF_LOW, CONF_PRINTER, CONF_SPOOL, CONF_WASTE, DEFAULTS, DOMAIN, SOURCE_PLATFORM
+from .const import CONF_LOW, CONF_PRINTER, CONF_SPOOL, CONF_WASTE, DEFAULTS, DOMAIN, SOURCE_PLATFORM, TAG_TTL
 from .logic import (
     FACTS,
     JobTracker,
+    filament_settings,
     is_custom,
     item_label,
     loaded_grams,
     merge_plan,
+    pair_fresh,
     profile_facts,
     shortages,
     slot_item,
@@ -47,6 +50,7 @@ SHORTAGE_MESSAGE = {
     "en": ("Filament in the AMS may run out", "{item}: the print needs {need:.0f} g, the spool holds {loaded:.0f} g."),
 }
 SHORTAGE_EVENT = f"{DOMAIN}_shortage"
+SLOT_EVENT = f"{DOMAIN}_slot_set"  # a slot was set from an NFC tag
 
 
 def _number(value) -> float | None:
@@ -78,6 +82,9 @@ class Stock:
         self.signal_slots = f"{DOMAIN}_slots_{entry.entry_id}"
         self._checked = False  # the running job was compared with the loaded spools
         self._stale = None  # when the per-slot grams seen at job start were written (the previous job's)
+        # A spool loaded into a slot and an NFC tag scanned within TAG_TTL set that slot: (value, time).
+        self._loaded_slots: list[tuple[str, float]] = []
+        self._scanned_tags: list[tuple[str, float]] = []
 
     def option(self, key: str) -> float:
         return self.entry.options.get(key, DEFAULTS[key])
@@ -195,8 +202,45 @@ class Stock:
         self.refresh()
 
     @callback
-    def _changed(self, _event: Event) -> None:
+    def _changed(self, event: Event) -> None:
+        old, new = event.data.get("old_state"), event.data.get("new_state")
+        if event.data["entity_id"] in self._slots and old and new and old.attributes.get("empty") and new.attributes.get("empty") is False:
+            # A spool was just loaded: an NFC tag scanned around now says what it is.
+            self._loaded_slots.append((event.data["entity_id"], time.monotonic()))
+            self._fill_slots()
         self.refresh()
+
+    @callback
+    def tag_scanned(self, key: str) -> None:
+        """A tag of this item was scanned: set the slot a spool was just loaded into (or will be)."""
+        self._scanned_tags.append((key, time.monotonic()))
+        self._fill_slots()
+
+    @callback
+    def _fill_slots(self) -> None:
+        pairs, self._loaded_slots, self._scanned_tags = pair_fresh(self._loaded_slots, self._scanned_tags, time.monotonic(), TAG_TTL)
+        for entity_id, key in pairs:
+            self.hass.async_create_task(self._async_fill_slot(entity_id, key))
+
+    async def _async_fill_slot(self, entity_id: str, key: str) -> None:
+        fid = key.partition("_")[0]
+        if fid not in self.profiles:
+            # Right after a restart ha-bambulab may not have had the cloud profiles yet.
+            await self.async_load_profiles()
+        data = filament_settings(key, self.meta.get(key, {}), self.profiles.get(fid, {}))
+        if data is None:
+            _LOGGER.warning("No profile with a nozzle range for %s, slot %s not set", key, self._slots[entity_id])
+            return
+        try:
+            await self.hass.services.async_call(SOURCE_PLATFORM, "set_filament", {"entity_id": entity_id, **data}, blocking=True)
+        except Exception as err:  # noqa: BLE001 - e.g. the printer is not in LAN only + developer mode
+            _LOGGER.warning("Setting %s to %s failed: %s", self._slots[entity_id], key, err)
+            return
+        _LOGGER.info("%s set to %s from an NFC tag", self._slots[entity_id], key)
+        self.hass.bus.async_fire(
+            SLOT_EVENT,
+            {"entry_id": self.entry.entry_id, "slot": self._slots[entity_id], "entity_id": entity_id, "key": key, "label": self.label(key)},
+        )
 
     @callback
     def refresh(self) -> None:

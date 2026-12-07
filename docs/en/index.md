@@ -12,7 +12,7 @@ What you get:
 - Automatic deduction after every print, with an extra for waste.
 - A [dashboard card](card.md) with search, filters and a dialog per filament.
 - [Barcode scanning](barcodes.md) to add a spool, optionally with a photo of the label read by an AI Task entity.
-- [NFC tags](nfc.md) on filament cards: scan one and an event tells automations which filament it is.
+- [NFC tags](nfc.md) on filament cards: scan one and an event tells automations which filament it is; scanned with loading a spool, it sets the AMS slot.
 
 Start with the [installation](installation.md), then read how the items come from [Bambu profiles](profiles.md).
 

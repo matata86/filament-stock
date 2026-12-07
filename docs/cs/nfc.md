@@ -27,6 +27,14 @@ V [dialogu filamentu](card.md#dialog-filamentu) tlačítko **Přiřadit NFC št�
 
 Štítek patří jednomu filamentu: přiřazením tady se odebere ze všech ostatních. Křížek vedle štítku ho odebere.
 
+## Nastavení slotu AMS ze štítku
+
+Zasuň cívku do slotu AMS a do dvou minut přilož její kartičku, před tím nebo potom: Filament Stock nastaví slot na ten filament přes `bambu_lab.set_filament` (profil, barva, materiál a rozsah teplot trysky z profilu). Slot se počítá jako zavedený, když přejde z prázdného na plný. Víc cívek za sebou se páruje od nejstarší: zasunout, přiložit, zasunout, přiložit.
+
+Potřebuje tiskárnu v **režimu LAN only se zapnutým developer mode**; jinak tiskárna příkaz odmítne a do logu se zapíše varování. Filament, jehož profil v ha-bambulab nemá rozsah teplot trysky, se nenastaví. Po nastavení slotu přijde událost `filament_stock_slot_set` s `entry_id`, `slot`, `entity_id`, `key` a `label`.
+
+Štítek přiložený jen pro kontrolu kartičky platí taky dvě minuty: cívka zasunutá v té době dostane ten filament.
+
 ## Známý štítek
 
 Po přiložení přiřazeného štítku přijde událost `filament_stock_tag` s `tag_id`, `device_id` (telefon nebo čtečka), `entry_id`, `key` (položka), `label`, `profile`, `material` a `color`. Použij ji v automatizacích, například pro zobrazení filamentu nebo nastavení slotu AMS přes `bambu_lab.set_filament`:

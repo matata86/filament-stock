@@ -20,7 +20,7 @@ from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.loader import async_get_integration
 
-from .const import CONF_AI, CONF_LOW, CONF_SPOOL, DOMAIN
+from .const import CONF_AI, CONF_LOW, CONF_SPOOL, DOMAIN, TAG_TTL
 from .logic import clean_code, find_barcode, item_facets, label_match, label_prompt, swatch, tag_fresh
 
 URL = f"/{DOMAIN}/panel.js"
@@ -29,7 +29,6 @@ CARD_URL = f"/{DOMAIN}/filament-stock-card.js"
 _LOGGER = logging.getLogger(__name__)
 
 TAG_EVENT = f"{DOMAIN}_tag"  # a known NFC tag was scanned: which item it names
-TAG_TTL = 120  # seconds an unknown tag waits for "Link NFC tag", or the button for a tag
 # Unknown NFC tag waiting to be linked (tag_id, time), item armed by the card (entry_id, key, time).
 _NFC: dict[str, tuple | None] = {"tag": None, "armed": None}
 
@@ -330,6 +329,7 @@ def _tag_scanned(hass: HomeAssistant, event: Event) -> None:
                     **{k: stock.meta.get(key, {}).get(k) for k in ("profile", "material", "color")},
                 },
             )
+            stock.tag_scanned(key)
             return
     now = time.monotonic()
     armed = _NFC["armed"]

@@ -27,6 +27,14 @@ In the [filament dialog](card.md#filament-dialog), **Link NFC tag**:
 
 A tag belongs to one filament: linking it here takes it from any other. The cross next to a tag removes it.
 
+## Set the AMS slot from a tag
+
+Load a spool into an AMS slot and scan its card within two minutes, before or after: Filament Stock sets the slot to that filament with `bambu_lab.set_filament` (profile, colour, material and the nozzle range of the profile). The slot counts as loaded when it goes from empty to holding filament. Several spools in a row pair oldest first: load, scan, load, scan.
+
+This needs the printer in **LAN only mode with developer mode** on; otherwise the printer refuses the command and a warning is logged. A filament whose profile has no nozzle range in ha-bambulab is not set. When the slot is set, the event `filament_stock_slot_set` is fired with `entry_id`, `slot`, `entity_id`, `key` and `label`.
+
+A tag scanned just to check a card also counts for two minutes: a spool loaded in that time gets that filament.
+
 ## A known tag
 
 When a linked tag is scanned, the event `filament_stock_tag` is fired with `tag_id`, `device_id` (the phone or reader), `entry_id`, `key` (the item), `label`, `profile`, `material` and `color`. Use it in automations, for example to show the filament or to set an AMS slot with `bambu_lab.set_filament`:

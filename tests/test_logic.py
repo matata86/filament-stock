@@ -23,6 +23,8 @@ from logic import (  # noqa: E402
     slot_item,
     swatch,
     tag_fresh,
+    pair_fresh,
+    filament_settings,
     FACTS,
 )
 
@@ -214,6 +216,22 @@ def test_nfc_tags():
     assert not tag_fresh(("04A1", 100.0), 221.0, 120)
     assert not tag_fresh(None, 100.0, 120)
     assert not tag_fresh(("e", "k", 100.0), 99.0, 120)  # monotonic clock went back: not fresh
+
+
+def test_nfc_slot():
+    # spool loaded first, tag later; two spools then two tags pair oldest first; stale ones dropped
+    assert pair_fresh([("s1", 100.0)], [("A", 150.0)], 150.0, 120) == ([("s1", "A")], [], [])
+    assert pair_fresh([("s1", 100.0), ("s2", 110.0)], [("A", 150.0)], 150.0, 120) == ([("s1", "A")], [("s2", 110.0)], [])
+    assert pair_fresh([("s1", 0.0)], [("A", 150.0)], 150.0, 120) == ([], [], [("A", 150.0)])
+    assert pair_fresh([], [("A", 0.0)], 150.0, 120) == ([], [], [])
+    profile = {"filament_type": "PLA", "nozzle_temperature_range_low": 190, "nozzle_temperature_range_high": 240}
+    own = filament_settings("P69ec8f2", {"material": "PLA", "color": "FFFFFF", "swatch": "F0E0D0"}, profile)
+    assert own == {"tray_info_idx": "P69ec8f2", "tray_color": "FFFFFFFF", "tray_type": "PLA", "nozzle_temp_min": 190, "nozzle_temp_max": 240}
+    # a built-in profile's colour comes from the item key
+    assert filament_settings("GFG99_161616", {"material": "PETG"}, profile)["tray_color"] == "161616FF"
+    assert filament_settings("GFG99_161616", {"material": "PETG"}, profile)["tray_info_idx"] == "GFG99"
+    # no nozzle range: do not guess
+    assert filament_settings("P1", {"material": "PLA"}, {}) is None
 
 
 def test_brand_map_and_merge():
