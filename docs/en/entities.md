@@ -6,7 +6,7 @@ Per stock item, on the device `Filament <printer name>`:
 
 | Entity | Description |
 |--------|-------------|
-| `number.<device>_<filament>` | Grams in stock, editable (0 to 100000). Attributes: `profile`, `filament_id`, `material`, `brand`, `color`, `barcodes`, `spools` (grams divided by the spool weight) |
+| `number.<device>_<filament>` | Grams in stock, editable (0 to 100000). Attributes: `profile`, `filament_id`, `material`, `brand`, `color`, `barcodes`, `tags`, `spools` (grams divided by the spool weight) |
 | `button.<device>_<filament>_add_spool` | Adds the weight of a new spool |
 | `binary_sensor.<device>_<filament>_low` | On when the stock is below the low stock threshold (device class problem) |
 

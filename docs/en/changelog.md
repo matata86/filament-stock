@@ -2,6 +2,10 @@
 
 Every release is listed with notes in the [GitHub releases](https://github.com/matata86/filament-stock/releases). This page lists what changed for users, one line per version.
 
+## 0.9.0
+
+- **0.9.0:** NFC tags: link a tag to a filament in its dialog (**Link NFC tag**); a linked tag scanned by the Home Assistant app or an ESPHome reader fires the event `filament_stock_tag`. Scanning a tag adds no spool.
+
 ## 0.8.0 – 0.8.1
 
 - **0.8.1:** fix: the colour picker in the filament dialog is round again, like the other dots.

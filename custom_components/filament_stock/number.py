@@ -36,6 +36,7 @@ class StockNumber(ItemEntity, NumberEntity):
             "material": meta.get("material"),
             "brand": meta.get("brand"),
             "barcodes": meta.get("barcodes", []),
+            "tags": meta.get("tags", []),
             "color": f"#{color}" if (color := swatch(meta)) else None,
             "spools": round(self.grams / self.stock.option(CONF_SPOOL), 2),
         }

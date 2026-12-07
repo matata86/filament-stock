@@ -18,7 +18,7 @@ Every stock item of every loaded printer. Used by the card.
 {"id": 1, "type": "result", "success": true, "result": {"items": [
   {"entry_id": "01J...", "key": "GFG99_FFFFFF", "label": "Generic PETG white",
    "brand": "Generic", "material": "PETG", "color": "white", "hex": "FFFFFF",
-   "grams": 1234.0, "low": false, "spool": 1000.0, "barcodes": ["8590000000000"]}
+   "grams": 1234.0, "low": false, "spool": 1000.0, "barcodes": ["8590000000000"], "tags": []}
 ]}}
 ```
 
@@ -35,6 +35,12 @@ Every stock item of every loaded printer. Used by the card.
 ## filament_stock/barcode
 
 `{entry_id, key, code, remove?}` links a barcode to an item. The code is first taken away from every item of every printer (a code belongs to one item). With `"remove": true` it is only removed. No spool is added. Returns `{"barcodes": [...]}` of the item. Errors: `invalid_format` for an empty code, `not_found` for an unknown item.
+
+## filament_stock/tag
+
+`{entry_id, key, tag?, remove?}` links an NFC tag to an item. A tag scanned in the last two minutes that no item has yet is linked at once and `{"tag": <id>}` is returned. Otherwise the item waits for the next unknown tag (up to two minutes) and `{"armed": 120}` is returned; the card polls `filament_stock/items` until the tag appears. With `"remove": true` the tag `tag` is taken away from every item. A tag belongs to one item. Error `not_found` for an unknown item.
+
+A linked tag scanned later fires the event `filament_stock_tag` (`tag_id`, `device_id`, `entry_id`, `key`, `label`, `profile`, `material`, `color`), see [NFC tags](../nfc.md).
 
 ## filament_stock/scan
 

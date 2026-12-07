@@ -41,6 +41,7 @@ Click a filament to open its dialog:
 - **Add a full spool (+1,000 g)** adds the weight of a new spool (the option "Weight of a new spool").
 - **Barcodes** lists the codes linked to this filament. The pencil edits a code (the new one is linked, the old one removed), the cross removes it.
 - **Scan barcode** (camera or app scanner) or typing a code into **Barcode** with **Link** links a new code. A code belongs to one filament: linking it here takes it from any other.
+- **NFC tags** lists the NFC tags linked to this filament, the cross removes one. **Link NFC tag** links the tag scanned last, or waits for the next one, see [NFC tags](nfc.md).
 - A "Running low" mark appears next to the grams when the stock is under the threshold.
 
 The card reloads its data when a stock entity changes and after every action.

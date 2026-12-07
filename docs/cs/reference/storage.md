@@ -13,7 +13,8 @@ Sklad každé tiskárny je v `/config/.storage/filament_stock.<entry_id>`, což 
       "material": "PETG",
       "color": "FFFFFF",
       "name": "vlastní název",
-      "barcodes": ["8590000000000"]
+      "barcodes": ["8590000000000"],
+      "tags": ["04A1B2C3D4E580"]
     }
   },
   "brands": {"Smart Print": "PL/SM"},
@@ -36,7 +37,7 @@ Sklad každé tiskárny je v `/config/.storage/filament_stock.<entry_id>`, což 
 
 ## meta
 
-`profile`, `brand`, `material` a `color` zapisuje to, co hlásí tiskárna, a tiskárna je i přepisuje. `name` (vlastní název) a `barcodes` jsou z Home Assistantu. `color` je hex barva bez `#`.
+`profile`, `brand`, `material` a `color` zapisuje to, co hlásí tiskárna, a tiskárna je i přepisuje. `name` (vlastní název), `barcodes` a `tags` (NFC štítky) jsou z Home Assistantu. `color` je hex barva bez `#`.
 
 ## Starší data
 

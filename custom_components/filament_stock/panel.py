@@ -5,7 +5,9 @@ from __future__ import annotations
 import base64
 import binascii
 import logging
+import time
 import uuid
+from functools import partial
 from pathlib import Path
 
 import voluptuous as vol
@@ -14,17 +16,22 @@ from homeassistant.components import websocket_api
 from homeassistant.components.frontend import add_extra_js_url
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntryState
-from homeassistant.core import HomeAssistant, callback
+from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.loader import async_get_integration
 
 from .const import CONF_AI, CONF_LOW, CONF_SPOOL, DOMAIN
-from .logic import clean_code, find_barcode, item_facets, label_match, label_prompt, swatch
+from .logic import clean_code, find_barcode, item_facets, label_match, label_prompt, swatch, tag_fresh
 
 URL = f"/{DOMAIN}/panel.js"
 CARD_URL = f"/{DOMAIN}/filament-stock-card.js"
 
 _LOGGER = logging.getLogger(__name__)
+
+TAG_EVENT = f"{DOMAIN}_tag"  # a known NFC tag was scanned: which item it names
+TAG_TTL = 120  # seconds an unknown tag waits for "Link NFC tag", or the button for a tag
+# Unknown NFC tag waiting to be linked (tag_id, time), item armed by the card (entry_id, key, time).
+_NFC: dict[str, tuple | None] = {"tag": None, "armed": None}
 
 
 async def async_setup_panel(hass: HomeAssistant) -> None:
@@ -39,8 +46,10 @@ async def async_setup_panel(hass: HomeAssistant) -> None:
             StaticPathConfig(CARD_URL, str(here / "filament-stock-card.js"), False),
         ]
     )
-    for command in (ws_scan, ws_assign, ws_undo, ws_recognize, ws_items, ws_set, ws_spool, ws_barcode, ws_color, ws_sync, ws_merge, ws_brands):
+    for command in (ws_scan, ws_assign, ws_undo, ws_recognize, ws_items, ws_set, ws_spool, ws_barcode, ws_tag, ws_color, ws_sync, ws_merge, ws_brands):
         websocket_api.async_register_command(hass, command)
+    # Phone (HA Companion) or an ESPHome reader: an NFC tag on the filament card names the item.
+    hass.bus.async_listen("tag_scanned", partial(_tag_scanned, hass))  # partial keeps @callback
     version = (await async_get_integration(hass, DOMAIN)).version
     # No sidebar panel: the card has the scan button (panel.js is only a module it imports).
     await _register_card(hass, f"{CARD_URL}?v={version}")
@@ -251,6 +260,7 @@ def ws_items(hass: HomeAssistant, connection, msg) -> None:
                     "low": grams < stock.option(CONF_LOW),
                     "spool": stock.option(CONF_SPOOL),
                     "barcodes": meta.get("barcodes", []),
+                    "tags": meta.get("tags", []),
                 }
             )
     connection.send_result(msg["id"], {"items": items})
@@ -291,6 +301,68 @@ def ws_barcode(hass: HomeAssistant, connection, msg) -> None:
         if not msg["remove"]:
             stock.assign_barcode(msg["key"], code)
         connection.send_result(msg["id"], {"barcodes": stock.meta.get(msg["key"], {}).get("barcodes", [])})
+
+
+def _link_tag(hass: HomeAssistant, stock, key: str, tag: str) -> None:
+    """A tag names one item in all printers."""
+    for other in _stocks(hass):
+        other.forget_barcode(tag, "tags")
+    stock.assign_barcode(key, tag, "tags")
+
+
+@callback
+def _tag_scanned(hass: HomeAssistant, event: Event) -> None:
+    """Known tag: fire filament_stock_tag. Unknown: link it to the armed item, or keep it for the card."""
+    tag = clean_code(event.data.get("tag_id"))
+    if not tag:
+        return
+    stocks = _stocks(hass)
+    for stock in stocks:
+        if key := find_barcode(stock.meta, tag, "tags"):
+            hass.bus.async_fire(
+                TAG_EVENT,
+                {
+                    "tag_id": tag,
+                    "device_id": event.data.get("device_id"),
+                    "entry_id": stock.entry.entry_id,
+                    "key": key,
+                    "label": stock.label(key),
+                    **{k: stock.meta.get(key, {}).get(k) for k in ("profile", "material", "color")},
+                },
+            )
+            return
+    now = time.monotonic()
+    armed = _NFC["armed"]
+    _NFC["armed"] = None
+    if tag_fresh(armed, now, TAG_TTL):
+        for stock in stocks:
+            if stock.entry.entry_id == armed[0] and armed[1] in stock.items:
+                _link_tag(hass, stock, armed[1], tag)
+                return
+    _NFC["tag"] = (tag, now)
+
+
+@websocket_api.websocket_command(
+    {vol.Required("type"): f"{DOMAIN}/tag", **_KEY, vol.Optional("tag"): str, vol.Optional("remove", default=False): bool}
+)
+@callback
+def ws_tag(hass: HomeAssistant, connection, msg) -> None:
+    """Link the NFC tag scanned in the last two minutes to the item, or wait for the next one; or unlink a tag."""
+    if not (stock := _find(hass, connection, msg)):
+        return
+    if msg["remove"]:
+        for other in _stocks(hass):
+            other.forget_barcode(clean_code(msg.get("tag")), "tags")
+        connection.send_result(msg["id"], {})
+        return
+    now = time.monotonic()
+    waiting, _NFC["tag"] = _NFC["tag"], None
+    if tag_fresh(waiting, now, TAG_TTL):
+        _link_tag(hass, stock, msg["key"], waiting[0])
+        connection.send_result(msg["id"], {"tag": waiting[0]})
+        return
+    _NFC["armed"] = (msg["entry_id"], msg["key"], now)
+    connection.send_result(msg["id"], {"armed": TAG_TTL})
 
 
 @websocket_api.websocket_command(

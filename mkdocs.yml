@@ -57,6 +57,7 @@ plugins:
             Using it: Používání
             Dashboard card: Karta na dashboard
             Barcodes and labels: Čárové kódy a štítky
+            NFC tags: NFC štítky
             How deduction works: Jak funguje odečet
             Entities and options: Entity a volby
             FAQ: Časté otázky
@@ -108,6 +109,7 @@ nav:
   - Using it:
       - Dashboard card: card.md
       - Barcodes and labels: barcodes.md
+      - NFC tags: nfc.md
       - How deduction works: deduction.md
       - Entities and options: entities.md
   - FAQ: faq.md

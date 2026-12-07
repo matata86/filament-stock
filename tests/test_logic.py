@@ -22,6 +22,7 @@ from logic import (  # noqa: E402
     profile_facts,
     slot_item,
     swatch,
+    tag_fresh,
     FACTS,
 )
 
@@ -203,6 +204,18 @@ def test_barcodes():
     assert find_barcode(meta, "") is None
 
 
+def test_nfc_tags():
+    meta = {GREY: {"barcodes": ["8594185640011"], "tags": ["04A1B2C3D4E580"]}}
+    # a tag is looked up only among tags, a barcode only among barcodes
+    assert find_barcode(meta, "04A1B2C3D4E580", "tags") == GREY
+    assert find_barcode(meta, "04A1B2C3D4E580") is None
+    assert find_barcode(meta, "8594185640011", "tags") is None
+    assert tag_fresh(("04A1", 100.0), 219.0, 120)
+    assert not tag_fresh(("04A1", 100.0), 221.0, 120)
+    assert not tag_fresh(None, 100.0, 120)
+    assert not tag_fresh(("e", "k", 100.0), 99.0, 120)  # monotonic clock went back: not fresh
+
+
 def test_brand_map_and_merge():
     brands = {"Smart Print": "PL/SM", "Professional Lab": "PL/SM"}
     sp = {"profile": "Smart Print PETG šedá", "brand": "Smart Print", "material": "PETG", "color": "808080"}
@@ -217,9 +230,9 @@ def test_brand_map_and_merge():
     f = item_facets("P04818ab", tpu, "cs", brands)
     assert (f["brand"], f["material"], f["color"]) == ("The Filament", "TPU 95A", "černá")
     items = {"Pa": 1000.0, "Pb": 250.5}
-    meta = {"Pa": {"barcodes": ["1", "2"]}, "Pb": {"barcodes": ["2", "3"]}}
-    assert merge_plan(items, meta, "Pb", "Pa") == (1250.5, ["1", "2", "3"])
-    assert merge_plan(items, {}, "Pb", "Pc") == (250.5, [])
+    meta = {"Pa": {"barcodes": ["1", "2"]}, "Pb": {"barcodes": ["2", "3"], "tags": ["T1"]}}
+    assert merge_plan(items, meta, "Pb", "Pa") == (1250.5, {"barcodes": ["1", "2", "3"], "tags": ["T1"]})
+    assert merge_plan(items, {}, "Pb", "Pc") == (250.5, {"barcodes": [], "tags": []})
 
 
 def test_loaded_and_shortage():

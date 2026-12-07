@@ -327,10 +327,16 @@ def shortages(
     return {i: (round(n, 1), round(have.get(i, 0.0), 1)) for i, n in need.items() if n > have.get(i, 0.0)}
 
 
-def merge_plan(items: dict, meta: dict, source: str, target: str) -> tuple[float, list]:
-    """Grams and barcodes the target item holds after absorbing the source item."""
-    codes = [*meta.get(target, {}).get("barcodes", [])]
-    codes += [c for c in meta.get(source, {}).get("barcodes", []) if c not in codes]
+CODE_FIELDS = ("barcodes", "tags")  # barcodes add a spool when scanned, NFC tags only name the item
+
+
+def merge_plan(items: dict, meta: dict, source: str, target: str) -> tuple[float, dict]:
+    """Grams and codes (barcodes, NFC tags) the target item holds after absorbing the source item."""
+    codes = {}
+    for field in CODE_FIELDS:
+        merged = [*meta.get(target, {}).get(field, [])]
+        merged += [c for c in meta.get(source, {}).get(field, []) if c not in merged]
+        codes[field] = merged
     return round(items.get(target, 0.0) + items.get(source, 0.0), 1), codes
 
 
@@ -339,9 +345,14 @@ def clean_code(code) -> str:
     return "".join(str(code or "").split())
 
 
-def find_barcode(meta: dict, code: str) -> str | None:
-    """Key of the item the barcode is assigned to."""
-    return next((key for key, m in meta.items() if code and code in m.get("barcodes", ())), None)
+def find_barcode(meta: dict, code: str, field: str = "barcodes") -> str | None:
+    """Key of the item the barcode (or with field='tags' the NFC tag) is assigned to."""
+    return next((key for key, m in meta.items() if code and code in m.get(field, ())), None)
+
+
+def tag_fresh(seen: tuple | None, now: float, ttl: float) -> bool:
+    """A tag scanned (or an item armed) at seen[-1] is still waiting to be paired."""
+    return bool(seen) and 0 <= now - seen[-1] <= ttl
 
 
 LABEL_LANGUAGES = {"cs": "Czech", "en": "English"}

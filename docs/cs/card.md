@@ -41,6 +41,7 @@ Klikni na filament, otevře se jeho dialog:
 - **Přidat celou cívku (+1 000 g)** přičte hmotnost nové cívky (volba „Hmotnost nové cívky“).
 - **Čárové kódy** vypisují kódy přiřazené k filamentu. Tužka kód upraví (nový se přiřadí, starý odebere), křížek ho odebere.
 - **Skenovat kód** (kamera nebo skener aplikace) nebo zadání kódu do pole **Čárový kód** s tlačítkem **Přiřadit** přiřadí nový kód. Kód patří jednomu filamentu: přiřazením tady se odebere ze všech ostatních.
+- **NFC štítky** vypisují NFC štítky přiřazené k filamentu, křížek štítek odebere. **Přiřadit NFC štítek** přiřadí naposledy přiložený štítek, nebo počká na další, viz [NFC štítky](nfc.md).
 - Značka „Dochází“ se objeví vedle gramů, když je sklad pod prahem.
 
 Karta si data načte znovu při změně entity skladu a po každé akci.

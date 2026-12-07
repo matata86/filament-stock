@@ -1,6 +1,6 @@
 /**
  * Filament Stock card: list of filaments, search, filters by brand / material / colour.
- * A click on a filament opens a dialog: set the grams, add a full spool, link barcodes.
+ * A click on a filament opens a dialog: set the grams, add a full spool, link barcodes and NFC tags.
  *
  * Plain custom element with Home Assistant's own controls (ha-card, ha-input, ha-select),
  * like the Nokturno card. The integration loads it as a Lovelace resource.
@@ -42,6 +42,12 @@ const CARD = {
     color: "Change colour",
     color_reset: "Colour from the printer",
     color_saved: "Colour saved.",
+    tags: "NFC tags",
+    no_tags: "No NFC tag yet.",
+    link_tag: "Link NFC tag",
+    tag_wait: "Hold the card to the reader or phone…",
+    tag_linked: "NFC tag {code} linked.",
+    tag_timeout: "No NFC tag was scanned.",
   },
   cs: {
     title: "Filament",
@@ -71,6 +77,12 @@ const CARD = {
     color: "Změnit barvu",
     color_reset: "Barva z tiskárny",
     color_saved: "Barva uložena.",
+    tags: "NFC štítky",
+    no_tags: "Zatím žádný NFC štítek.",
+    link_tag: "Přiřadit NFC štítek",
+    tag_wait: "Přiložte kartičku ke čtečce nebo telefonu…",
+    tag_linked: "NFC štítek {code} přiřazen.",
+    tag_timeout: "Žádný NFC štítek nebyl přiložen.",
   },
 };
 
@@ -479,6 +491,8 @@ class FilamentStockCard extends HTMLElement {
   }
 
   _closeDialog() {
+    clearInterval(this._tagPoll);
+    this._tagPoll = null;
     if (this._scan) this._scan.stop();
     this._scan = null;
     if (this._offKey) this._offKey();
@@ -518,6 +532,9 @@ class FilamentStockCard extends HTMLElement {
           <input id="fs-code" inputmode="numeric" placeholder="${esc(t.code)}">
           <ha-control-button data-act="link">${esc(t.link)}</ha-control-button>
         </div>
+        <div class="sec">${esc(t.tags)}</div>
+        ${item.tags.length ? item.tags.map((c) => `<div class="code"><span>${esc(c)}</span>${icon("untag", "mdi:close", t.remove, c)}</div>`).join("") : `<div class="muted">${esc(t.no_tags)}</div>`}
+        <ha-control-button class="wide" data-act="tag"><ha-icon icon="mdi:nfc-variant"></ha-icon> ${esc(t.link_tag)}</ha-control-button>
         ${note}`;
     wrap.querySelectorAll("[data-act]").forEach((b) => b.addEventListener("click", () => this._act(b.dataset.act, b.dataset.code, item)));
     wrap.querySelector("#fs-grams").addEventListener("keydown", (e) => e.key === "Enter" && this._act("save", null, item));
@@ -555,6 +572,30 @@ class FilamentStockCard extends HTMLElement {
       if (act === "unlink") {
         await this._ws("barcode", { ...key, code, remove: true });
         return done(null, "");
+      }
+      if (act === "untag") {
+        await this._ws("tag", { ...key, tag: code, remove: true });
+        return done(null, "");
+      }
+      if (act === "tag") {
+        // A tag scanned in the last two minutes is linked at once, otherwise the next one is.
+        clearInterval(this._tagPoll);
+        const res = await this._ws("tag", key);
+        if (res.tag) return done("ok", fill(t.tag_linked, { code: res.tag }));
+        const before = item.tags.length;
+        const until = Date.now() + res.armed * 1000;
+        this._note = { type: null, text: t.tag_wait };
+        this._paintDialog();
+        this._tagPoll = setInterval(async () => {
+          await this._load();
+          const now = (this._items || []).find((i) => i.entry_id === item.entry_id && i.key === item.key);
+          const linked = now && now.tags.length > before ? now.tags[now.tags.length - 1] : null;
+          if (!linked && Date.now() < until) return;
+          clearInterval(this._tagPoll);
+          this._tagPoll = null;
+          if (this._wrap) await done(linked ? "ok" : "error", linked ? fill(t.tag_linked, { code: linked }) : t.tag_timeout);
+        }, 2000);
+        return;
       }
       if (act === "edit") {
         this._editing = code;

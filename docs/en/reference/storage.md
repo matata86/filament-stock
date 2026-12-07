@@ -13,7 +13,8 @@ The stock of each printer is kept in `/config/.storage/filament_stock.<entry_id>
       "material": "PETG",
       "color": "FFFFFF",
       "name": "my own name",
-      "barcodes": ["8590000000000"]
+      "barcodes": ["8590000000000"],
+      "tags": ["04A1B2C3D4E580"]
     }
   },
   "brands": {"Smart Print": "PL/SM"},
@@ -36,7 +37,7 @@ The stock of each printer is kept in `/config/.storage/filament_stock.<entry_id>
 
 ## meta
 
-`profile`, `brand`, `material` and `color` are written by what the printer reports and are overwritten by it. `name` (your own name) and `barcodes` come from Home Assistant. `color` is a hex colour without `#`.
+`profile`, `brand`, `material` and `color` are written by what the printer reports and are overwritten by it. `name` (your own name), `barcodes` and `tags` (NFC tags) come from Home Assistant. `color` is a hex colour without `#`.
 
 ## Older data
 

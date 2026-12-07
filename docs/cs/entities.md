@@ -6,7 +6,7 @@ Na každou položku skladu, na zařízení `Filament <název tiskárny>`:
 
 | Entita | Popis |
 |--------|-------|
-| `number.<zařízení>_<filament>` | Gramy na skladě, přepisovatelné (0 až 100000). Atributy: `profile`, `filament_id`, `material`, `brand`, `color`, `barcodes`, `spools` (gramy dělené hmotností cívky) |
+| `number.<zařízení>_<filament>` | Gramy na skladě, přepisovatelné (0 až 100000). Atributy: `profile`, `filament_id`, `material`, `brand`, `color`, `barcodes`, `tags`, `spools` (gramy dělené hmotností cívky) |
 | `button.<zařízení>_<filament>_pridat_civku` | Přičte hmotnost nové cívky |
 | `binary_sensor.<zařízení>_<filament>_dochazi` | Zapnuto, když je sklad pod prahem nízkého stavu (třída zařízení problém) |
 

@@ -63,7 +63,7 @@ class Stock:
         self.hass = hass
         self.entry = entry
         self.items: dict[str, float] = {}  # item key -> grams
-        # item key -> {'profile', 'brand', 'material', 'color': from the printer; 'name': typed by the user; 'barcodes'}
+        # item key -> {'profile', 'brand', 'material', 'color': from the printer; 'name': typed by the user; 'barcodes', 'tags'}
         self.meta: dict[str, dict] = {}
         self.brands: dict[str, str] = {}  # vendor from the printer -> brand shown ('Smart Print' -> 'PL/SM')
         self.aliases: dict[str, str] = {}  # merged item key -> the item that holds its grams and barcodes
@@ -331,7 +331,7 @@ class Stock:
         """Merge item source into target: grams and barcodes move, the source profile now counts as the target."""
         grams, codes = merge_plan(self.items, self.meta, source, target)
         self.items[target] = grams
-        self.meta.setdefault(target, {})["barcodes"] = codes
+        self.meta.setdefault(target, {}).update(codes)
         # Everything that pointed at the source follows it to the target.
         self.aliases = {k: (target if v == source else v) for k, v in self.aliases.items()}
         self.aliases[source] = target
@@ -376,17 +376,17 @@ class Stock:
         self.set(key, self.items.get(key, 0.0) + self.option(CONF_SPOOL))
 
     @callback
-    def assign_barcode(self, key: str, code: str) -> None:
-        """Remember that the barcode means this item (a code belongs to one item only)."""
-        self.forget_barcode(code)
-        self.meta.setdefault(key, {}).setdefault("barcodes", []).append(code)
+    def assign_barcode(self, key: str, code: str, field: str = "barcodes") -> None:
+        """Remember that the barcode (field='tags': NFC tag) means this item (a code belongs to one item only)."""
+        self.forget_barcode(code, field)
+        self.meta.setdefault(key, {}).setdefault(field, []).append(code)
         self._save()
 
     @callback
-    def forget_barcode(self, code: str) -> None:
+    def forget_barcode(self, code: str, field: str = "barcodes") -> None:
         for meta in self.meta.values():
-            if code in meta.get("barcodes", ()):
-                meta["barcodes"].remove(code)
+            if code in meta.get(field, ()):
+                meta[field].remove(code)
         self._save()
 
     def _save(self) -> None:

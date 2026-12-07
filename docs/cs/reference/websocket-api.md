@@ -18,7 +18,7 @@ Všechny položky skladu všech načtených tiskáren. Používá je karta.
 {"id": 1, "type": "result", "success": true, "result": {"items": [
   {"entry_id": "01J...", "key": "GFG99_FFFFFF", "label": "Generic PETG bílá",
    "brand": "Generic", "material": "PETG", "color": "bílá", "hex": "FFFFFF",
-   "grams": 1234.0, "low": false, "spool": 1000.0, "barcodes": ["8590000000000"]}
+   "grams": 1234.0, "low": false, "spool": 1000.0, "barcodes": ["8590000000000"], "tags": []}
 ]}}
 ```
 
@@ -35,6 +35,12 @@ Všechny položky skladu všech načtených tiskáren. Používá je karta.
 ## filament_stock/barcode
 
 `{entry_id, key, code, remove?}` přiřadí položce čárový kód. Kód se nejdřív odebere ze všech položek všech tiskáren (kód patří jedné položce). S `"remove": true` se jen odebere. Cívka se nepřičítá. Vrací `{"barcodes": [...]}` dané položky. Chyby: `invalid_format` pro prázdný kód, `not_found` pro neznámou položku.
+
+## filament_stock/tag
+
+`{entry_id, key, tag?, remove?}` přiřadí položce NFC štítek. Štítek přiložený v posledních dvou minutách, který žádná položka nemá, se přiřadí hned a vrátí se `{"tag": <id>}`. Jinak položka čeká na další neznámý štítek (až dvě minuty) a vrátí se `{"armed": 120}`; karta se ptá `filament_stock/items`, dokud se štítek neobjeví. S `"remove": true` se štítek `tag` odebere ze všech položek. Štítek patří jedné položce. Chyba `not_found` pro neznámou položku.
+
+Přiřazený štítek přiložený později vyvolá událost `filament_stock_tag` (`tag_id`, `device_id`, `entry_id`, `key`, `label`, `profile`, `material`, `color`), viz [NFC štítky](../nfc.md).
 
 ## filament_stock/scan
 

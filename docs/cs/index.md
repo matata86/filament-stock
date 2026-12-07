@@ -12,6 +12,7 @@ Co dostaneš:
 - Automatický odečet po každém tisku s přirážkou na odpad.
 - [Kartu na dashboard](card.md) s hledáním, filtry a dialogem u každého filamentu.
 - [Skenování čárových kódů](barcodes.md) pro naskladnění cívky, volitelně s fotkou štítku, kterou přečte entita AI Task.
+- [NFC štítky](nfc.md) na kartičkách filamentu: po přiložení událost řekne automatizacím, o který filament jde.
 
 Začni [instalací](installation.md), potom si přečti, jak položky vznikají z [profilů Bambu](profiles.md).
 
