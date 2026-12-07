@@ -26,7 +26,7 @@ A filament stock in grams for Bambu Lab printers in Home Assistant. After every 
 - Low stock: a notification and a `binary_sensor` per filament when it drops below a threshold.
 - Dashboard card with search, Brand / Material / Colour filters, a total, and a dialog per filament (set the grams, add a full spool, manage barcodes, pick the colour of the dot).
 - Barcode scanning to add a spool: the Home Assistant app scanner, the browser camera, or typing the code (works with a USB reader too). Numeric EAN / GTIN codes are checked, so a misread is rejected.
-- NFC tags on filament cards: link a tag in the filament dialog; scanning it (Home Assistant app or an ESPHome reader) fires `filament_stock_tag` with the filament for your automations, and a spool loaded into an AMS slot around the same time gets that filament set (LAN only + developer mode).
+- NFC tags on filament cards: link a tag in the filament dialog; scanning it (Home Assistant app or an ESPHome reader) fires `filament_stock_tag` with the filament for your automations, and a spool loaded into an AMS slot within 20 seconds gets that filament set, or `filament_stock.set_slot` sets a slot you choose (LAN only + developer mode).
 - An unknown code is assigned once with three picks (Brand, Material, Colour); next time it is recognised. Optionally photograph the label and let an AI Task entity suggest the filament.
 - Your profiles come from the public `bambu_lab.get_filament_data` service of ha-bambulab: read at start, every 15 minutes and with a button.
 - English and Czech.

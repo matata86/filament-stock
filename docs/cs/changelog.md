@@ -2,8 +2,9 @@
 
 Každé vydání je s poznámkami v [GitHub releases](https://github.com/matata86/filament-stock/releases). Tato stránka uvádí, co se změnilo pro uživatele, jedním řádkem na verzi.
 
-## 0.9.0 – 0.10.0
+## 0.9.0 – 0.11.0
 
+- **0.11.0:** akce `filament_stock.set_slot` nastaví slot AMS na položku, třeba z notifikace, která se po přiložení kartičky zeptá na slot. `filament_stock_tag` má nově `paired` a `slots`. Kartička a zasunutá cívka se párují do 20 sekund místo dvou minut.
 - **0.10.0:** zasuň cívku do slotu AMS a do dvou minut přilož její NFC kartičku: slot se nastaví na ten filament (potřebuje LAN only + developer mode). Událost `filament_stock_slot_set`.
 - **0.9.0:** NFC štítky: štítek se přiřadí k filamentu v jeho dialogu (**Přiřadit NFC štítek**); přiřazený štítek přiložený k aplikaci Home Assistant nebo čtečce ESPHome vyvolá událost `filament_stock_tag`. Přiložení štítku nepřidá cívku.
 

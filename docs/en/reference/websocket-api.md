@@ -40,7 +40,7 @@ Every stock item of every loaded printer. Used by the card.
 
 `{entry_id, key, tag?, remove?}` links an NFC tag to an item. A tag scanned in the last two minutes that no item has yet is linked at once and `{"tag": <id>}` is returned. Otherwise the item waits for the next unknown tag (up to two minutes) and `{"armed": 120}` is returned; the card polls `filament_stock/items` until the tag appears. With `"remove": true` the tag `tag` is taken away from every item. A tag belongs to one item. Error `not_found` for an unknown item.
 
-A linked tag scanned later fires the event `filament_stock_tag` (`tag_id`, `device_id`, `entry_id`, `key`, `label`, `profile`, `material`, `color`), see [NFC tags](../nfc.md).
+A linked tag scanned later fires the event `filament_stock_tag` (`tag_id`, `device_id`, `entry_id`, `key`, `label`, `paired`, `slots`, `profile`, `material`, `color`), see [NFC tags](../nfc.md).
 
 ## filament_stock/scan
 

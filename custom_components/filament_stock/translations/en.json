@@ -76,5 +76,21 @@
         "name": "{slot}"
       }
     }
+  },
+  "services": {
+    "set_slot": {
+      "name": "Set AMS slot",
+      "description": "Sets an AMS slot to a stock item (filament profile and colour), for example from a notification after an NFC tag was scanned.",
+      "fields": {
+        "entity_id": {
+          "name": "Slot",
+          "description": "Sensor of the AMS slot."
+        },
+        "key": {
+          "name": "Item",
+          "description": "Item key, as in the filament_stock_tag event."
+        }
+      }
+    }
   }
 }

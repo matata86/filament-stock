@@ -12,13 +12,13 @@ from homeassistant.components import persistent_notification
 from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.const import Platform
 from homeassistant.core import Event, HomeAssistant, callback
-from homeassistant.exceptions import ConfigEntryNotReady
+from homeassistant.exceptions import ConfigEntryNotReady, HomeAssistantError
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.event import async_track_state_change_event, async_track_time_interval
 from homeassistant.helpers.storage import Store
 
-from .const import CONF_LOW, CONF_PRINTER, CONF_SPOOL, CONF_WASTE, DEFAULTS, DOMAIN, SOURCE_PLATFORM, TAG_TTL
+from .const import CONF_LOW, CONF_PRINTER, CONF_SPOOL, CONF_WASTE, DEFAULTS, DOMAIN, SLOT_TTL, SOURCE_PLATFORM
 from .logic import (
     FACTS,
     JobTracker,
@@ -50,7 +50,7 @@ SHORTAGE_MESSAGE = {
     "en": ("Filament in the AMS may run out", "{item}: the print needs {need:.0f} g, the spool holds {loaded:.0f} g."),
 }
 SHORTAGE_EVENT = f"{DOMAIN}_shortage"
-SLOT_EVENT = f"{DOMAIN}_slot_set"  # a slot was set from an NFC tag
+SLOT_EVENT = f"{DOMAIN}_slot_set"  # a slot was set from an NFC tag or the set_slot action
 
 
 def _number(value) -> float | None:
@@ -82,12 +82,17 @@ class Stock:
         self.signal_slots = f"{DOMAIN}_slots_{entry.entry_id}"
         self._checked = False  # the running job was compared with the loaded spools
         self._stale = None  # when the per-slot grams seen at job start were written (the previous job's)
-        # A spool loaded into a slot and an NFC tag scanned within TAG_TTL set that slot: (value, time).
+        # A spool loaded into a slot and an NFC tag scanned within SLOT_TTL set that slot: (value, time).
         self._loaded_slots: list[tuple[str, float]] = []
         self._scanned_tags: list[tuple[str, float]] = []
 
     def option(self, key: str) -> float:
         return self.entry.options.get(key, DEFAULTS[key])
+
+    @property
+    def slot_entities(self) -> dict[str, str]:
+        """Slot sensor entity_id -> slot name."""
+        return dict(self._slots)
 
     @property
     def slot_names(self) -> list[str]:
@@ -211,31 +216,42 @@ class Stock:
         self.refresh()
 
     @callback
-    def tag_scanned(self, key: str) -> None:
-        """A tag of this item was scanned: set the slot a spool was just loaded into (or will be)."""
-        self._scanned_tags.append((key, time.monotonic()))
+    def tag_scanned(self, key: str) -> bool:
+        """A tag of this item was scanned: set the slot a spool was just loaded into (or will be).
+
+        True when a slot was waiting for it, False when the tag now waits for a spool.
+        """
+        scan = (key, time.monotonic())
+        self._scanned_tags.append(scan)
         self._fill_slots()
+        return scan not in self._scanned_tags
 
     @callback
     def _fill_slots(self) -> None:
-        pairs, self._loaded_slots, self._scanned_tags = pair_fresh(self._loaded_slots, self._scanned_tags, time.monotonic(), TAG_TTL)
+        pairs, self._loaded_slots, self._scanned_tags = pair_fresh(self._loaded_slots, self._scanned_tags, time.monotonic(), SLOT_TTL)
         for entity_id, key in pairs:
             self.hass.async_create_task(self._async_fill_slot(entity_id, key))
 
     async def _async_fill_slot(self, entity_id: str, key: str) -> None:
+        try:
+            await self.async_set_slot(entity_id, key)
+        except HomeAssistantError as err:
+            _LOGGER.warning("%s", err)
+
+    async def async_set_slot(self, entity_id: str, key: str) -> None:
+        """Set an AMS slot to an item; a tag of it still waiting for a spool is used up."""
+        self._scanned_tags = [scan for scan in self._scanned_tags if scan[0] != key]
         fid = key.partition("_")[0]
         if fid not in self.profiles:
             # Right after a restart ha-bambulab may not have had the cloud profiles yet.
             await self.async_load_profiles()
         data = filament_settings(key, self.meta.get(key, {}), self.profiles.get(fid, {}))
         if data is None:
-            _LOGGER.warning("No profile with a nozzle range for %s, slot %s not set", key, self._slots[entity_id])
-            return
+            raise HomeAssistantError(f"No profile with a nozzle range for {key}, slot {self._slots[entity_id]} not set")
         try:
             await self.hass.services.async_call(SOURCE_PLATFORM, "set_filament", {"entity_id": entity_id, **data}, blocking=True)
         except Exception as err:  # noqa: BLE001 - e.g. the printer is not in LAN only + developer mode
-            _LOGGER.warning("Setting %s to %s failed: %s", self._slots[entity_id], key, err)
-            return
+            raise HomeAssistantError(f"Setting {self._slots[entity_id]} to {key} failed: {err}") from err
         _LOGGER.info("%s set to %s from an NFC tag", self._slots[entity_id], key)
         self.hass.bus.async_fire(
             SLOT_EVENT,

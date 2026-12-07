@@ -40,7 +40,7 @@ Všechny položky skladu všech načtených tiskáren. Používá je karta.
 
 `{entry_id, key, tag?, remove?}` přiřadí položce NFC štítek. Štítek přiložený v posledních dvou minutách, který žádná položka nemá, se přiřadí hned a vrátí se `{"tag": <id>}`. Jinak položka čeká na další neznámý štítek (až dvě minuty) a vrátí se `{"armed": 120}`; karta se ptá `filament_stock/items`, dokud se štítek neobjeví. S `"remove": true` se štítek `tag` odebere ze všech položek. Štítek patří jedné položce. Chyba `not_found` pro neznámou položku.
 
-Přiřazený štítek přiložený později vyvolá událost `filament_stock_tag` (`tag_id`, `device_id`, `entry_id`, `key`, `label`, `profile`, `material`, `color`), viz [NFC štítky](../nfc.md).
+Přiřazený štítek přiložený později vyvolá událost `filament_stock_tag` (`tag_id`, `device_id`, `entry_id`, `key`, `label`, `paired`, `slots`, `profile`, `material`, `color`), viz [NFC štítky](../nfc.md).
 
 ## filament_stock/scan
 

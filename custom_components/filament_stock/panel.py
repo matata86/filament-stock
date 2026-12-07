@@ -16,8 +16,9 @@ from homeassistant.components import websocket_api
 from homeassistant.components.frontend import add_extra_js_url
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntryState
-from homeassistant.core import Event, HomeAssistant, callback
-from homeassistant.exceptions import HomeAssistantError
+from homeassistant.core import Event, HomeAssistant, ServiceCall, callback
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
+from homeassistant.helpers import config_validation as cv
 from homeassistant.loader import async_get_integration
 
 from .const import CONF_AI, CONF_LOW, CONF_SPOOL, DOMAIN, TAG_TTL
@@ -49,6 +50,7 @@ async def async_setup_panel(hass: HomeAssistant) -> None:
         websocket_api.async_register_command(hass, command)
     # Phone (HA Companion) or an ESPHome reader: an NFC tag on the filament card names the item.
     hass.bus.async_listen("tag_scanned", partial(_tag_scanned, hass))  # partial keeps @callback
+    hass.services.async_register(DOMAIN, "set_slot", partial(_set_slot, hass), schema=SET_SLOT_SCHEMA)
     version = (await async_get_integration(hass, DOMAIN)).version
     # No sidebar panel: the card has the scan button (panel.js is only a module it imports).
     await _register_card(hass, f"{CARD_URL}?v={version}")
@@ -309,6 +311,21 @@ def _link_tag(hass: HomeAssistant, stock, key: str, tag: str) -> None:
     stock.assign_barcode(key, tag, "tags")
 
 
+SET_SLOT_SCHEMA = vol.Schema({vol.Required("entity_id"): cv.entity_id, vol.Required("key"): cv.string})
+
+
+async def _set_slot(hass: HomeAssistant, call: ServiceCall) -> None:
+    """Set an AMS slot to an item, e.g. from a notification after an NFC tag was scanned."""
+    entity_id, key = call.data["entity_id"], call.data["key"]
+    for stock in _stocks(hass):
+        if entity_id in stock.slot_entities:
+            if key not in stock.items and key not in stock.meta:
+                raise ServiceValidationError(f"Unknown item {key}")
+            await stock.async_set_slot(entity_id, key)
+            return
+    raise ServiceValidationError(f"{entity_id} is not an AMS slot of a Filament Stock printer")
+
+
 @callback
 def _tag_scanned(hass: HomeAssistant, event: Event) -> None:
     """Known tag: fire filament_stock_tag. Unknown: link it to the armed item, or keep it for the card."""
@@ -318,6 +335,7 @@ def _tag_scanned(hass: HomeAssistant, event: Event) -> None:
     stocks = _stocks(hass)
     for stock in stocks:
         if key := find_barcode(stock.meta, tag, "tags"):
+            paired = stock.tag_scanned(key)
             hass.bus.async_fire(
                 TAG_EVENT,
                 {
@@ -326,10 +344,11 @@ def _tag_scanned(hass: HomeAssistant, event: Event) -> None:
                     "entry_id": stock.entry.entry_id,
                     "key": key,
                     "label": stock.label(key),
+                    "paired": paired,
+                    "slots": stock.slot_entities,
                     **{k: stock.meta.get(key, {}).get(k) for k in ("profile", "material", "color")},
                 },
             )
-            stock.tag_scanned(key)
             return
     now = time.monotonic()
     armed = _NFC["armed"]

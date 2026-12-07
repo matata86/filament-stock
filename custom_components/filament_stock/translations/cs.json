@@ -76,5 +76,21 @@
         "name": "{slot}"
       }
     }
+  },
+  "services": {
+    "set_slot": {
+      "name": "Nastavit slot AMS",
+      "description": "Nastaví slot AMS na položku skladu (profil filamentu a barvu), třeba z notifikace po přiložení NFC štítku.",
+      "fields": {
+        "entity_id": {
+          "name": "Slot",
+          "description": "Senzor slotu AMS."
+        },
+        "key": {
+          "name": "Položka",
+          "description": "Klíč položky, jak ho posílá událost filament_stock_tag."
+        }
+      }
+    }
   }
 }

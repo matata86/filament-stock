@@ -1,0 +1,13 @@
+set_slot:
+  fields:
+    entity_id:
+      required: true
+      example: sensor.p2s_ams_1_slot_1
+      selector:
+        entity:
+          domain: sensor
+    key:
+      required: true
+      example: GFA00_FFFFFF
+      selector:
+        text:
