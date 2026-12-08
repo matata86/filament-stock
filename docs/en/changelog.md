@@ -2,8 +2,9 @@
 
 Every release is listed with notes in the [GitHub releases](https://github.com/matata86/filament-stock/releases). This page lists what changed for users, one line per version.
 
-## 0.9.0 – 0.11.0
+## 0.9.0 – 0.11.1
 
+- **0.11.1:** the filament dialog has a row of 12 basic colours under the colour dot: one click sets the colour.
 - **0.11.0:** the action `filament_stock.set_slot` sets an AMS slot to an item, e.g. from a notification asking which slot a scanned card is for. `filament_stock_tag` gains `paired` and `slots`. A card and a loaded spool now pair within 20 seconds instead of two minutes.
 - **0.10.0:** load a spool into an AMS slot and scan its NFC card within two minutes: the slot is set to that filament (needs LAN only + developer mode). Event `filament_stock_slot_set`.
 - **0.9.0:** NFC tags: link a tag to a filament in its dialog (**Link NFC tag**); a linked tag scanned by the Home Assistant app or an ESPHome reader fires the event `filament_stock_tag`. Scanning a tag adds no spool.

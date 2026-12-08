@@ -96,6 +96,10 @@ const DIALOG_CSS = `
         .fs-body input.fs-dot::-webkit-color-swatch-wrapper { padding:0; }
         .fs-body input.fs-dot::-webkit-color-swatch { border:none; border-radius:50%; }
         .fs-body input.fs-dot::-moz-color-swatch { border:none; border-radius:50%; }
+        .fs-body .swatches { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 8px; }
+        .fs-body .swatches button { flex:none; width:26px; height:26px; padding:0; box-sizing:border-box; border-radius:50%; cursor:pointer;
+          border:2px solid var(--divider-color); }
+        .fs-body .swatches button.on { border-color: var(--primary-color); box-shadow: 0 0 0 2px var(--primary-color); }
         .fs-body .big ha-icon-button { --mdc-icon-button-size:36px; --mdc-icon-size:20px; color: var(--secondary-text-color); }
         .fs-body .big { display:flex; align-items:center; gap:12px; margin:0 0 4px; font-size:2rem; font-weight:500; font-variant-numeric: tabular-nums; }
         .fs-body .big small { font-size:.9rem; color: var(--warning-color); font-weight:400; margin-left:6px; }
@@ -130,6 +134,8 @@ const DIALOG_CSS = `
         .filament-stock-dialog .phead small { display:block; font-size:.85rem; color: var(--secondary-text-color); }
 `;
 
+// Quick colours in the item dialog (Bambu basic palette, approximate).
+const SWATCHES = ["FFFFFF", "000000", "8E9089", "C12E1F", "FF6A13", "F4EE2A", "00AE42", "0A2989", "0086D6", "5E43B7", "F55A74", "9D432C"];
 const FILTERS = ["brand", "material", "color"];
 const ALL = "*";
 
@@ -516,6 +522,7 @@ class FilamentStockCard extends HTMLElement {
     const icon = (act, mdi, title, code) => `<ha-icon-button data-act="${act}" data-code="${esc(code)}" label="${esc(title)}" title="${esc(title)}"><ha-icon icon="${mdi}"></ha-icon></ha-icon-button>`;
     wrap.innerHTML = `
         <div class="big"><input type="color" id="fs-color" class="fs-dot" value="#${esc(item.hex || "808080")}" aria-label="${esc(t.color)}" title="${esc(t.color)}">${this._num(item.grams)} g${item.low && item.grams > 0 ? `<small>${esc(t.low)}</small>` : ""}${item.picked ? icon("color_reset", "mdi:undo", t.color_reset, "") : ""}</div>
+        <div class="swatches">${SWATCHES.map((h) => `<button data-act="color" data-code="#${h}" title="#${h}" aria-label="#${h}" style="background:#${h}"${(item.hex || "").toUpperCase() === h ? ' class="on"' : ""}></button>`).join("")}</div>
         <div class="sec">${esc(t.grams)}</div>
         <div class="line">
           <input id="fs-grams" type="number" inputmode="decimal" min="0" step="1" value="${item.grams}">
