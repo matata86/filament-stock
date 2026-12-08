@@ -366,6 +366,25 @@ def pair_fresh(slots: list, tags: list, now: float, ttl: float) -> tuple[list, l
     return [(s[0], t[0]) for s, t in zip(slots[:n], tags[:n])], slots[n:], tags[n:]
 
 
+def slots_to_recolor(slots: dict[str, dict], key: str, aliases: dict[str, str], printing: bool) -> tuple[list, list]:
+    """Slots holding an own-profile item whose colour was changed: ([(entity_id, profile key)], [skipped entity_id]).
+
+    slots maps a slot entity to its attributes. A built-in profile is left alone: its colour is part
+    of the item key, a new colour in the slot would make a new item. The slot that is printing is
+    skipped while a job runs.
+    """
+    todo, skipped = [], []
+    for entity_id, attrs in slots.items():
+        found = slot_item(attrs, {})
+        if not found or not is_custom(found[0]) or aliases.get(found[0], found[0]) != key:
+            continue
+        if printing and attrs.get("active"):
+            skipped.append(entity_id)
+        else:
+            todo.append((entity_id, found[0]))
+    return todo, skipped
+
+
 def filament_settings(key: str, meta: dict, profile: dict) -> dict | None:
     """Data for bambu_lab.set_filament (without entity_id) that sets a slot to a stock item.
 
@@ -376,8 +395,9 @@ def filament_settings(key: str, meta: dict, profile: dict) -> dict | None:
     material = meta.get("material") or profile.get("filament_type")
     if not (low and high and material):
         return None
-    # A built-in profile's item carries its colour in the key; the user's own profile keeps it in meta.
-    color = hex_color(key_color) or hex_color(meta.get("color")) or "FFFFFF"
+    # A built-in profile's item carries its colour in the key; the user's own profile keeps it in meta,
+    # the one picked in Home Assistant first.
+    color = hex_color(key_color) or hex_color(swatch(meta)) or "FFFFFF"
     return {
         "tray_info_idx": fid,
         "tray_color": f"{color}FF",

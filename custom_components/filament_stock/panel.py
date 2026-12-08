@@ -387,12 +387,13 @@ def ws_tag(hass: HomeAssistant, connection, msg) -> None:
 @websocket_api.websocket_command(
     {vol.Required("type"): f"{DOMAIN}/color", **_KEY, vol.Required("color"): vol.Match(r"^(#[0-9a-fA-F]{6})?\Z")}
 )
-@callback
-def ws_color(hass: HomeAssistant, connection, msg) -> None:
-    """Set the colour of an item's dot; empty goes back to the colour from the printer."""
+@websocket_api.async_response
+async def ws_color(hass: HomeAssistant, connection, msg) -> None:
+    """Set the colour of an item's dot and of the AMS slots holding it; empty goes back to the colour from the printer."""
     if stock := _find(hass, connection, msg):
         stock.set_swatch(msg["key"], msg["color"][1:].upper())
-        connection.send_result(msg["id"], {})
+        result = await stock.async_recolor(msg["key"]) if msg["color"] else {"slots": [], "skipped": [], "errors": []}
+        connection.send_result(msg["id"], result)
 
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/sync"})

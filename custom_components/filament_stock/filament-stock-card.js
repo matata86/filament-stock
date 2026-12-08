@@ -43,6 +43,8 @@ const CARD = {
     pick_color: "Change colour",
     color_reset: "Colour from the printer",
     color_saved: "Colour saved.",
+    color_slots: "Colour saved, also set in {slots}.",
+    color_busy: "{slots} is printing: its colour stays as it was.",
     hex: "Own colour code",
     bad_hex: "Colour code must be #RRGGBB, e.g. #1E88E5.",
     tags: "NFC tags",
@@ -81,6 +83,8 @@ const CARD = {
     pick_color: "Změnit barvu",
     color_reset: "Barva z tiskárny",
     color_saved: "Barva uložena.",
+    color_slots: "Barva uložena a nastavena i ve slotu {slots}.",
+    color_busy: "{slots} právě tiskne: barva v něm zůstává původní.",
     hex: "Vlastní kód barvy",
     bad_hex: "Kód barvy musí být #RRGGBB, např. #1E88E5.",
     tags: "NFC štítky",
@@ -585,8 +589,11 @@ class FilamentStockCard extends HTMLElement {
       if (act === "color" || act === "color_reset") {
         const color = act === "color" ? "#" + String(code || "").trim().replace(/^#/, "").toUpperCase() : "";
         if (act === "color" && !/^#[0-9A-F]{6}$/.test(color)) return done("error", t.bad_hex);
-        await this._ws("color", { ...key, color });
-        return done("ok", t.color_saved);
+        const res = (await this._ws("color", { ...key, color })) || {};
+        const msg = [res.slots && res.slots.length ? fill(t.color_slots, { slots: res.slots.join(", ") }) : t.color_saved];
+        if (res.skipped && res.skipped.length) msg.push(fill(t.color_busy, { slots: res.skipped.join(", ") }));
+        if (res.errors && res.errors.length) return done("error", [msg[0], ...res.errors].join(" "));
+        return done("ok", msg.join(" "));
       }
       if (act === "unlink") {
         await this._ws("barcode", { ...key, code, remove: true });

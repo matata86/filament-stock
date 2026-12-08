@@ -30,7 +30,9 @@ from .logic import (
     pair_fresh,
     profile_facts,
     shortages,
+    slots_to_recolor,
     slot_item,
+    swatch,
 )
 from .panel import async_setup_panel
 
@@ -238,8 +240,22 @@ class Stock:
         except HomeAssistantError as err:
             _LOGGER.warning("%s", err)
 
-    async def async_set_slot(self, entity_id: str, key: str) -> None:
-        """Set an AMS slot to an item; a tag of it still waiting for a spool is used up."""
+    async def async_recolor(self, key: str) -> dict:
+        """Give the slots holding an item the colour picked for it in Home Assistant."""
+        states = {e: s.attributes for e in self._slots if (s := self.hass.states.get(e)) is not None}
+        todo, skipped = slots_to_recolor(states, key, self.aliases, self.tracker.active)
+        color = swatch(self.meta.get(key, {}))
+        done, errors = [], []
+        for entity_id, slot_key in todo:
+            try:
+                await self.async_set_slot(entity_id, slot_key, color)
+                done.append(self._slots[entity_id])
+            except HomeAssistantError as err:
+                errors.append(str(err))
+        return {"slots": done, "skipped": [self._slots[e] for e in skipped], "errors": errors}
+
+    async def async_set_slot(self, entity_id: str, key: str, color: str | None = None) -> None:
+        """Set an AMS slot to an item, in color ('RRGGBB') if given; a tag of it still waiting for a spool is used up."""
         self._scanned_tags = [scan for scan in self._scanned_tags if scan[0] != key]
         fid = key.partition("_")[0]
         if fid not in self.profiles:
@@ -248,11 +264,13 @@ class Stock:
         data = filament_settings(key, self.meta.get(key, {}), self.profiles.get(fid, {}))
         if data is None:
             raise HomeAssistantError(f"No profile with a nozzle range for {key}, slot {self._slots[entity_id]} not set")
+        if color:
+            data["tray_color"] = f"{color}FF"
         try:
             await self.hass.services.async_call(SOURCE_PLATFORM, "set_filament", {"entity_id": entity_id, **data}, blocking=True)
         except Exception as err:  # noqa: BLE001 - e.g. the printer is not in LAN only + developer mode
             raise HomeAssistantError(f"Setting {self._slots[entity_id]} to {key} failed: {err}") from err
-        _LOGGER.info("%s set to %s from an NFC tag", self._slots[entity_id], key)
+        _LOGGER.info("%s set to %s", self._slots[entity_id], key)
         self.hass.bus.async_fire(
             SLOT_EVENT,
             {"entry_id": self.entry.entry_id, "slot": self._slots[entity_id], "entity_id": entity_id, "key": key, "label": self.label(key)},

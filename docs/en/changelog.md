@@ -2,8 +2,9 @@
 
 Every release is listed with notes in the [GitHub releases](https://github.com/matata86/filament-stock/releases). This page lists what changed for users, one line per version.
 
-## 0.9.0 – 0.11.2
+## 0.9.0 – 0.12.0
 
+- **0.12.0:** changing a filament's colour in Home Assistant also sets it in the AMS slots holding it (own profiles, needs LAN only + developer mode). The slot that is printing is left alone. A slot set from an NFC tag gets the colour picked in Home Assistant.
 - **0.11.2:** the colour row has a field for your own colour code (`#RRGGBB`); a wrong code shows an error and saves nothing. The Colour filter is labelled "Colour" again, not "Change colour".
 - **0.11.1:** the filament dialog has a row of 12 basic colours under the colour dot: one click sets the colour.
 - **0.11.0:** the action `filament_stock.set_slot` sets an AMS slot to an item, e.g. from a notification asking which slot a scanned card is for. `filament_stock_tag` gains `paired` and `slots`. A card and a loaded spool now pair within 20 seconds instead of two minutes.

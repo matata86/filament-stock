@@ -25,6 +25,7 @@ from logic import (  # noqa: E402
     tag_fresh,
     pair_fresh,
     filament_settings,
+    slots_to_recolor,
     FACTS,
 )
 
@@ -226,7 +227,7 @@ def test_nfc_slot():
     assert pair_fresh([], [("A", 0.0)], 150.0, 120) == ([], [], [])
     profile = {"filament_type": "PLA", "nozzle_temperature_range_low": 190, "nozzle_temperature_range_high": 240}
     own = filament_settings("P69ec8f2", {"material": "PLA", "color": "FFFFFF", "swatch": "F0E0D0"}, profile)
-    assert own == {"tray_info_idx": "P69ec8f2", "tray_color": "FFFFFFFF", "tray_type": "PLA", "nozzle_temp_min": 190, "nozzle_temp_max": 240}
+    assert own == {"tray_info_idx": "P69ec8f2", "tray_color": "F0E0D0FF", "tray_type": "PLA", "nozzle_temp_min": 190, "nozzle_temp_max": 240}
     # a built-in profile's colour comes from the item key
     assert filament_settings("GFG99_161616", {"material": "PETG"}, profile)["tray_color"] == "161616FF"
     assert filament_settings("GFG99_161616", {"material": "PETG"}, profile)["tray_info_idx"] == "GFG99"
@@ -286,3 +287,17 @@ if __name__ == "__main__":
         if name.startswith("test_"):
             fn()
     print("ok")
+
+
+def test_recolor_slots():
+    slots = {
+        "s1": {"filament_id": "P1", "color": "#DCDCDCFF", "active": True},
+        "s2": {"filament_id": "P1", "color": "#DCDCDCFF"},
+        "s3": {"filament_id": "P2", "color": "#FFFFFFFF"},  # merged into P1
+        "s4": {"filament_id": "GFG99", "color": "#FFFFFFFF"},
+        "s5": {"empty": True, "filament_id": "P1"},
+    }
+    assert slots_to_recolor(slots, "P1", {"P2": "P1"}, False) == ([("s1", "P1"), ("s2", "P1"), ("s3", "P2")], [])
+    assert slots_to_recolor(slots, "P1", {"P2": "P1"}, True) == ([("s2", "P1"), ("s3", "P2")], ["s1"])
+    # a built-in profile is never recoloured
+    assert slots_to_recolor(slots, "GFG99_FFFFFF", {}, False) == ([], [])
