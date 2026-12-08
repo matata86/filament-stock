@@ -2,8 +2,9 @@
 
 Každé vydání je s poznámkami v [GitHub releases](https://github.com/matata86/filament-stock/releases). Tato stránka uvádí, co se změnilo pro uživatele, jedním řádkem na verzi.
 
-## 0.9.0 – 0.11.1
+## 0.9.0 – 0.11.2
 
+- **0.11.2:** řada barev má pole na vlastní kód barvy (`#RRGGBB`); chybný kód ukáže chybu a nic neuloží. Filtr barvy má zase popisek „Barva“, ne „Změnit barvu“.
 - **0.11.1:** dialog filamentu má pod barevnou tečkou řadu 12 základních barev: jedním klikem barvu nastavíš.
 - **0.11.0:** akce `filament_stock.set_slot` nastaví slot AMS na položku, třeba z notifikace, která se po přiložení kartičky zeptá na slot. `filament_stock_tag` má nově `paired` a `slots`. Kartička a zasunutá cívka se párují do 20 sekund místo dvou minut.
 - **0.10.0:** zasuň cívku do slotu AMS a do dvou minut přilož její NFC kartičku: slot se nastaví na ten filament (potřebuje LAN only + developer mode). Událost `filament_stock_slot_set`.

@@ -39,9 +39,12 @@ const CARD = {
     sync: "Reload profiles from ha-bambulab",
     synced: "Profiles loaded: {profiles} own, {new} new, {changed} changed.",
     low: "Running low",
-    color: "Change colour",
+    color: "Colour",
+    pick_color: "Change colour",
     color_reset: "Colour from the printer",
     color_saved: "Colour saved.",
+    hex: "Own colour code",
+    bad_hex: "Colour code must be #RRGGBB, e.g. #1E88E5.",
     tags: "NFC tags",
     no_tags: "No NFC tag yet.",
     link_tag: "Link NFC tag",
@@ -74,9 +77,12 @@ const CARD = {
     sync: "Znovu načíst profily z ha-bambulab",
     synced: "Profily načtené: {profiles} vlastních, {new} nových, {changed} změněných.",
     low: "Dochází",
-    color: "Změnit barvu",
+    color: "Barva",
+    pick_color: "Změnit barvu",
     color_reset: "Barva z tiskárny",
     color_saved: "Barva uložena.",
+    hex: "Vlastní kód barvy",
+    bad_hex: "Kód barvy musí být #RRGGBB, např. #1E88E5.",
     tags: "NFC štítky",
     no_tags: "Zatím žádný NFC štítek.",
     link_tag: "Přiřadit NFC štítek",
@@ -99,6 +105,7 @@ const DIALOG_CSS = `
         .fs-body .swatches { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 8px; }
         .fs-body .swatches button { flex:none; width:26px; height:26px; padding:0; box-sizing:border-box; border-radius:50%; cursor:pointer;
           border:2px solid var(--divider-color); }
+        .fs-body .swatches input.hex { flex:none; width:96px; height:26px; padding:0 8px; border-radius:13px; font-size:.85rem; text-transform:uppercase; }
         .fs-body .swatches button.on { border-color: var(--primary-color); box-shadow: 0 0 0 2px var(--primary-color); }
         .fs-body .big ha-icon-button { --mdc-icon-button-size:36px; --mdc-icon-size:20px; color: var(--secondary-text-color); }
         .fs-body .big { display:flex; align-items:center; gap:12px; margin:0 0 4px; font-size:2rem; font-weight:500; font-variant-numeric: tabular-nums; }
@@ -521,8 +528,8 @@ class FilamentStockCard extends HTMLElement {
     const note = this._note ? `<div class="fs-note ${this._note.type}">${esc(this._note.text)}</div>` : "";
     const icon = (act, mdi, title, code) => `<ha-icon-button data-act="${act}" data-code="${esc(code)}" label="${esc(title)}" title="${esc(title)}"><ha-icon icon="${mdi}"></ha-icon></ha-icon-button>`;
     wrap.innerHTML = `
-        <div class="big"><input type="color" id="fs-color" class="fs-dot" value="#${esc(item.hex || "808080")}" aria-label="${esc(t.color)}" title="${esc(t.color)}">${this._num(item.grams)} g${item.low && item.grams > 0 ? `<small>${esc(t.low)}</small>` : ""}${item.picked ? icon("color_reset", "mdi:undo", t.color_reset, "") : ""}</div>
-        <div class="swatches">${SWATCHES.map((h) => `<button data-act="color" data-code="#${h}" title="#${h}" aria-label="#${h}" style="background:#${h}"${(item.hex || "").toUpperCase() === h ? ' class="on"' : ""}></button>`).join("")}</div>
+        <div class="big"><input type="color" id="fs-color" class="fs-dot" value="#${esc(item.hex || "808080")}" aria-label="${esc(t.pick_color)}" title="${esc(t.pick_color)}">${this._num(item.grams)} g${item.low && item.grams > 0 ? `<small>${esc(t.low)}</small>` : ""}${item.picked ? icon("color_reset", "mdi:undo", t.color_reset, "") : ""}</div>
+        <div class="swatches">${SWATCHES.map((h) => `<button data-act="color" data-code="#${h}" title="#${h}" aria-label="#${h}" style="background:#${h}"${(item.hex || "").toUpperCase() === h ? ' class="on"' : ""}></button>`).join("")}<input id="fs-hex" class="hex" maxlength="7" autocomplete="off" spellcheck="false" placeholder="#RRGGBB" value="${esc(item.hex ? "#" + item.hex.toUpperCase() : "")}" aria-label="${esc(t.hex)}" title="${esc(t.hex)}"></div>
         <div class="sec">${esc(t.grams)}</div>
         <div class="line">
           <input id="fs-grams" type="number" inputmode="decimal" min="0" step="1" value="${item.grams}">
@@ -546,6 +553,9 @@ class FilamentStockCard extends HTMLElement {
     wrap.querySelectorAll("[data-act]").forEach((b) => b.addEventListener("click", () => this._act(b.dataset.act, b.dataset.code, item)));
     wrap.querySelector("#fs-grams").addEventListener("keydown", (e) => e.key === "Enter" && this._act("save", null, item));
     wrap.querySelector("#fs-color").addEventListener("change", (e) => this._act("color", e.target.value, item));
+    const hex = wrap.querySelector("#fs-hex");
+    hex.addEventListener("keydown", (e) => e.key === "Enter" && hex.blur());
+    hex.addEventListener("change", () => this._act("color", hex.value, item));
     const edit = wrap.querySelector("#fs-edit");
     if (edit) {
       edit.focus();
@@ -573,7 +583,9 @@ class FilamentStockCard extends HTMLElement {
         return done("ok", fill(t.spool_added, { g: this._num(item.spool), grams: this._num(res.grams) }));
       }
       if (act === "color" || act === "color_reset") {
-        await this._ws("color", { ...key, color: act === "color" ? code : "" });
+        const color = act === "color" ? "#" + String(code || "").trim().replace(/^#/, "").toUpperCase() : "";
+        if (act === "color" && !/^#[0-9A-F]{6}$/.test(color)) return done("error", t.bad_hex);
+        await this._ws("color", { ...key, color });
         return done("ok", t.color_saved);
       }
       if (act === "unlink") {
