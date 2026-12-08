@@ -4,8 +4,7 @@ Každé vydání je s poznámkami v [GitHub releases](https://github.com/matata8
 
 ## 0.9.0 – 0.12.0
 
-- **0.12.0:** změna barvy filamentu v Home Assistantu se přenese i do slotů AMS, ve kterých je (vlastní profily, potřebuje LAN Only + Developer Mode). Slot, který právě tiskne, se nemění. Slot nastavený NFC štítkem dostane barvu zvolenou v Home Assistantu.
-- **0.11.2:** řada barev má pole na vlastní kód barvy (`#RRGGBB`); chybný kód ukáže chybu a nic neuloží. Filtr barvy má zase popisek „Barva“, ne „Změnit barvu“.
+- **0.12.0:** změna barvy filamentu v Home Assistantu se přenese i do slotů AMS, ve kterých je (vlastní profily, potřebuje LAN Only + Developer Mode). Slot, který právě tiskne, se nemění. Slot nastavený NFC štítkem dostane barvu zvolenou v Home Assistantu. Dále: řada barev má pole na vlastní kód barvy (`#RRGGBB`); chybný kód ukáže chybu a nic neuloží. Filtr barvy má zase popisek „Barva“, ne „Změnit barvu“.
 - **0.11.1:** dialog filamentu má pod barevnou tečkou řadu 12 základních barev: jedním klikem barvu nastavíš.
 - **0.11.0:** akce `filament_stock.set_slot` nastaví slot AMS na položku, třeba z notifikace, která se po přiložení kartičky zeptá na slot. `filament_stock_tag` má nově `paired` a `slots`. Kartička a zasunutá cívka se párují do 20 sekund místo dvou minut.
 - **0.10.0:** zasuň cívku do slotu AMS a do dvou minut přilož její NFC kartičku: slot se nastaví na ten filament (potřebuje LAN only + developer mode). Událost `filament_stock_slot_set`.
