@@ -5,10 +5,10 @@
   "codeowners": ["@matata86"],
   "config_flow": true,
   "dependencies": ["frontend", "http", "panel_custom", "persistent_notification", "websocket_api"],
-  "documentation": "https://github.com/matata86/filament-stock",
+  "documentation": "https://github.com/matata86/printhub",
   "integration_type": "service",
   "iot_class": "calculated",
-  "issue_tracker": "https://github.com/matata86/filament-stock/issues",
+  "issue_tracker": "https://github.com/matata86/printhub/issues",
   "requirements": [],
   "version": "0.13.0"
 }

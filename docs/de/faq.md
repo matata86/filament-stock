@@ -43,4 +43,4 @@ Der App-Scanner wird über eine interne API des Home-Assistant-Frontends aufgeru
 
 Getestet mit einem Bambu Lab P2S und einem AMS 2 Pro im Cloud-Modus. Andere Modelle, die ha-bambulab unterstützt, sind nicht verifiziert.
 
-Nicht gelöst? Eröffne ein [Issue auf GitHub](https://github.com/matata86/filament-stock/issues).
+Nicht gelöst? Eröffne ein [Issue auf GitHub](https://github.com/matata86/printhub/issues).

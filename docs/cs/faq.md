@@ -43,4 +43,4 @@ Skener aplikace se volá přes interní API frontendu Home Assistantu, ne veřej
 
 Ověřeno s Bambu Lab P2S a AMS 2 Pro v cloudovém režimu. Ostatní modely, které ha-bambulab podporuje, ověřené nejsou.
 
-Nevyřešeno? Otevři [issue na GitHubu](https://github.com/matata86/filament-stock/issues).
+Nevyřešeno? Otevři [issue na GitHubu](https://github.com/matata86/printhub/issues).

@@ -3,14 +3,14 @@
 ## Voraussetzungen
 
 - Home Assistant 2025.1.0 oder neuer.
-- Die Integration [ha-bambulab](https://github.com/greghesp/ha-bambulab), eingerichtet mit deinem Bambu-Konto (Cloud-Modus). Filament Stock hat keine eigenen Zugangsdaten: Nur ha-bambulab spricht mit der Bambu Cloud.
+- Die Integration [ha-bambulab](https://github.com/greghesp/ha-bambulab), eingerichtet für deinen Drucker, entweder mit deinem Bambu-Konto (Cloud) oder im Modus LAN Only + Developer Mode. PrintHub hat keine eigenen Zugangsdaten: Nur ha-bambulab spricht mit der Bambu Cloud.
 - Ein Bambu Lab Drucker. Getestet mit einem P2S und einem AMS 2 Pro; andere Modelle sind nicht verifiziert.
 
 ## Installation mit HACS
 
-Filament Stock ist im Standardkatalog von HACS.
+PrintHub ist im Standardkatalog von HACS.
 
-1. Suche in HACS nach **Filament Stock**.
+1. Suche in HACS nach **PrintHub**.
 2. Öffne den Eintrag und klicke auf **Download**.
 3. Starte Home Assistant neu.
 
@@ -19,8 +19,8 @@ Filament Stock ist im Standardkatalog von HACS.
 Wenn es in der Suche nicht auftaucht (zum Beispiel bei einem älteren HACS):
 
 1. Öffne in HACS das Drei-Punkte-Menü und **Benutzerdefinierte Repositories** (Custom repositories).
-2. Füge `https://github.com/matata86/filament-stock` mit der Kategorie **Integration** hinzu.
-3. Suche **Filament Stock** und klicke auf **Download**.
+2. Füge `https://github.com/matata86/printhub` mit der Kategorie **Integration** hinzu.
+3. Suche **PrintHub** und klicke auf **Download**.
 4. Starte Home Assistant neu.
 
 ## Manuelle Installation
@@ -29,7 +29,7 @@ Kopiere den Ordner `custom_components/filament_stock` aus dem Repository nach `/
 
 ## Integration hinzufügen
 
-1. **Einstellungen, Geräte & Dienste, Integration hinzufügen, Filament Stock.**
+1. **Einstellungen, Geräte & Dienste, Integration hinzufügen, PrintHub.**
 2. Wähle den Drucker (den Drucker selbst, nicht das AMS). Ein Gerät ohne Sensor für das Druckgewicht wird mit „Dieses Gerät ist kein Drucker“ abgelehnt.
 3. Fertig. Die Bestandseinträge entstehen aus den Filamentprofilen in deinen Slots und aus deinen eigenen Bambu-Profilen, siehe [Bambu-Profile](profiles.md).
 

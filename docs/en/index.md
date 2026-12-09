@@ -1,6 +1,16 @@
-# Filament Stock
+# PrintHub for ha-bambulab
 
-Filament Stock keeps your filament stock in grams in Home Assistant, for Bambu Lab printers. After every print it reads what each slot used from the community integration [ha-bambulab](https://github.com/greghesp/ha-bambulab) and deducts it from the right filament.
+PrintHub keeps your filament stock in grams in Home Assistant and goes with your Bambu Lab printer from the couch to the wrist. It is built on the community integration [ha-bambulab](https://github.com/greghesp/ha-bambulab) and designed for printers in LAN Only + Developer Mode; it was formerly called **Filament Stock**.
+
+Three parts, each useful on its own:
+
+- The **integration** (this site, from [Installation](installation.md)): the filament stock below plus a watch sensor per printer.
+- The **[add-on](addon.md)**: pick a MakerWorld model, slice it in Home Assistant and print from your phone.
+- The **[Garmin watch app](watch.md)**: state and control of the printer on your wrist.
+
+## Filament stock
+
+The stock keeps your filament in grams. After every print it reads what each slot used from the community integration [ha-bambulab](https://github.com/greghesp/ha-bambulab) and deducts it from the right filament.
 
 The stock items come from your Bambu filament profiles, so there is nothing to create in Home Assistant. In Home Assistant you only add a barcode and a quantity in grams to what Bambu already knows.
 
@@ -16,5 +26,5 @@ What you get:
 
 Start with the [installation](installation.md), then read how the items come from [Bambu profiles](profiles.md).
 
-!!! example "Like Filament Stock?"
+!!! example "Like PrintHub?"
     Support it on [Ko-fi](https://ko-fi.com/matata86), with [PayPal](https://paypal.me/matata86) or with [Bitcoin](support.md).

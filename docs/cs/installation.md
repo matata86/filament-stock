@@ -3,14 +3,14 @@
 ## Požadavky
 
 - Home Assistant 2025.1.0 nebo novější.
-- Integrace [ha-bambulab](https://github.com/greghesp/ha-bambulab) nastavená s tvým účtem Bambu (cloudový režim). Filament Stock nemá vlastní přihlašovací údaje: s cloudem Bambu komunikuje jen ha-bambulab.
+- Integrace [ha-bambulab](https://github.com/greghesp/ha-bambulab) nastavená pro tvou tiskárnu, buď s tvým účtem Bambu (cloud), nebo v režimu LAN Only + Developer Mode. PrintHub nemá vlastní přihlašovací údaje: s cloudem Bambu komunikuje jen ha-bambulab.
 - Tiskárna Bambu Lab. Ověřeno s P2S a AMS 2 Pro, ostatní modely ověřené nejsou.
 
 ## Instalace přes HACS
 
-Filament Stock je ve výchozím katalogu HACS.
+PrintHub je ve výchozím katalogu HACS.
 
-1. V HACS vyhledej **Filament Stock**.
+1. V HACS vyhledej **PrintHub**.
 2. Otevři ji a klikni na **Stáhnout** (Download).
 3. Restartuj Home Assistant.
 
@@ -19,8 +19,8 @@ Filament Stock je ve výchozím katalogu HACS.
 Pokud se ve vyhledávání neukáže (třeba ve starším HACS):
 
 1. V HACS otevři menu se třemi tečkami a **Vlastní repozitáře** (Custom repositories).
-2. Přidej `https://github.com/matata86/filament-stock` s kategorií **Integrace** (Integration).
-3. Najdi **Filament Stock** a klikni na **Stáhnout** (Download).
+2. Přidej `https://github.com/matata86/printhub` s kategorií **Integrace** (Integration).
+3. Najdi **PrintHub** a klikni na **Stáhnout** (Download).
 4. Restartuj Home Assistant.
 
 ## Ruční instalace
@@ -29,7 +29,7 @@ Zkopíruj složku `custom_components/filament_stock` z repozitáře do `/config/
 
 ## Přidání integrace
 
-1. **Nastavení, Zařízení a služby, Přidat integraci, Filament Stock.**
+1. **Nastavení, Zařízení a služby, Přidat integraci, PrintHub.**
 2. Vyber tiskárnu (přímo tiskárnu, ne AMS). Zařízení bez senzoru hmotnosti tisku se odmítne hláškou „Toto zařízení není tiskárna“.
 3. Hotovo. Položky skladu vzniknou z filamentových profilů ve slotech a z tvých vlastních profilů v Bambu, viz [Profily Bambu](profiles.md).
 

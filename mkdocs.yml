@@ -1,8 +1,8 @@
 site_name: PrintHub for ha-bambulab
-site_url: https://matata86.github.io/filament-stock/
-site_description: A filament stock in grams for Bambu Lab printers in Home Assistant
-repo_url: https://github.com/matata86/filament-stock
-repo_name: matata86/filament-stock
+site_url: https://matata86.github.io/printhub/
+site_description: Filament stock, printing from your phone and a watch app for Bambu Lab printers in Home Assistant
+repo_url: https://github.com/matata86/printhub
+repo_name: matata86/printhub
 edit_uri: edit/master/docs/
 copyright: Copyright &copy; 2026 matata86, MIT license
 
@@ -48,12 +48,15 @@ plugins:
         - locale: cs
           name: Čeština
           build: true
-          site_description: Sklad filamentů v gramech pro tiskárny Bambu Lab v Home Assistantu
+          site_description: Sklad filamentů, tisk z telefonu a aplikace pro hodinky pro tiskárny Bambu Lab v Home Assistantu
           nav_translations:
             Home: Úvod
             Getting started: Začínáme
             Installation: Instalace
             Bambu profiles: Profily Bambu
+            Add-on and watch: Doplněk a hodinky
+            Add-on: Doplněk
+            Watch app: Aplikace pro hodinky
             Using it: Používání
             Dashboard card: Karta na dashboard
             Barcodes and labels: Čárové kódy a štítky
@@ -69,12 +72,15 @@ plugins:
         - locale: de
           name: Deutsch
           build: true
-          site_description: Filamentlager in Gramm für Bambu-Lab-Drucker in Home Assistant
+          site_description: Filamentlager, Drucken vom Handy und Uhr-App für Bambu-Lab-Drucker in Home Assistant
           nav_translations:
             Home: Start
             Getting started: Erste Schritte
             Installation: Installation
             Bambu profiles: Bambu-Profile
+            Add-on and watch: Add-on und Uhr
+            Add-on: Add-on
+            Watch app: Uhr-App
             Using it: Verwendung
             Dashboard card: Dashboard-Karte
             Barcodes and labels: Barcodes und Etiketten
@@ -110,7 +116,7 @@ markdown_extensions:
 extra:
   social:
     - icon: fontawesome/brands/github
-      link: https://github.com/matata86/filament-stock
+      link: https://github.com/matata86/printhub
       name: GitHub
     - icon: simple/kofi
       link: https://ko-fi.com/matata86
@@ -119,7 +125,7 @@ extra:
       link: https://paypal.me/matata86
       name: PayPal
     - icon: fontawesome/brands/bitcoin
-      link: https://matata86.github.io/filament-stock/support/
+      link: https://matata86.github.io/printhub/support/
       name: Bitcoin
 
 nav:
@@ -133,6 +139,9 @@ nav:
       - NFC tags: nfc.md
       - How deduction works: deduction.md
       - Entities and options: entities.md
+  - Add-on and watch:
+      - Add-on: addon.md
+      - Watch app: watch.md
   - FAQ: faq.md
   - Reference:
       - Websocket API: reference/websocket-api.md

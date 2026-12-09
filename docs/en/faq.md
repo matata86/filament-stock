@@ -43,4 +43,4 @@ The app scanner is called through an internal API of the Home Assistant frontend
 
 Tested with a Bambu Lab P2S and an AMS 2 Pro in cloud mode. Other models that ha-bambulab supports are not verified.
 
-Not solved? Open an [issue on GitHub](https://github.com/matata86/filament-stock/issues).
+Not solved? Open an [issue on GitHub](https://github.com/matata86/printhub/issues).

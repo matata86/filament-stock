@@ -1,6 +1,6 @@
 # Změny
 
-Každé vydání je s poznámkami v [GitHub releases](https://github.com/matata86/filament-stock/releases). Tato stránka uvádí, co se změnilo pro uživatele, jedním řádkem na verzi.
+Každé vydání je s poznámkami v [GitHub releases](https://github.com/matata86/printhub/releases). Tato stránka uvádí, co se změnilo pro uživatele, jedním řádkem na verzi.
 
 ## 0.13.0
 

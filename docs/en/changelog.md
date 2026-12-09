@@ -1,6 +1,6 @@
 # Changelog
 
-Every release is listed with notes in the [GitHub releases](https://github.com/matata86/filament-stock/releases). This page lists what changed for users, one line per version.
+Every release is listed with notes in the [GitHub releases](https://github.com/matata86/printhub/releases). This page lists what changed for users, one line per version.
 
 ## 0.13.0
 
