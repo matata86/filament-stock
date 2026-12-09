@@ -132,3 +132,12 @@ class ThumbWhitelist(unittest.IsolatedAsyncioTestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestVersion(unittest.TestCase):
+    def test_version_matches_config(self):
+        import re
+        from pathlib import Path
+        from app import settings
+        cfg = (Path(__file__).resolve().parents[1] / "config.yaml").read_text()
+        self.assertEqual(settings.VERSION, re.search(r'^version: "([^"]+)"', cfg, re.M).group(1))
