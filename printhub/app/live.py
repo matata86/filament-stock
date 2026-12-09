@@ -73,8 +73,7 @@ def live_payload(info: dict, cover_url: str, click: str) -> dict:
     data = {"tag": TAG, "live_update": True, "alert_once": True, "sticky": True, "channel": "p2s_live",
             "notification_icon": "mdi:printer-3d", "color": ACCENT_HEX, "progress": pct, "progress_max": 100,
             "clickAction": click}
-    if st == "running" and end:
-        data.update(chronometer=True, when=end)
+    # no chronometer/when: Android draws the countdown glued to the (ellipsized) title; the message has both times
     if cover_url:
         data["icon_url"] = cover_url
     # styled progress (app 2026.12+, Android 16+; older apps ignore the keys): bar in the colour of the

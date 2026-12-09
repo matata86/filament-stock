@@ -65,8 +65,8 @@ class TestLive(unittest.TestCase):
         p = live_payload(RUN, "/api/image_proxy/x", "/p")
         d = p["data"]
         self.assertTrue(d["live_update"])
-        self.assertEqual((d["progress"], d["progress_max"], d["when"]), (48, 100, 1796763300))
-        self.assertTrue(d["chronometer"])
+        self.assertEqual((d["progress"], d["progress_max"]), (48, 100))
+        self.assertNotIn("chronometer", d)  # glued to the title on Android; remaining and end time are in the text
         for bad in ("image", "persistent", "group"):  # each one cancels the Live Update promotion
             self.assertNotIn(bad, d)
         self.assertIn("vrstva 120/250", p["message"])
