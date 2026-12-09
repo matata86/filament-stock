@@ -16,6 +16,12 @@ One per spool slot (each AMS slot and the external spool):
 |--------|-------------|
 | `sensor.<device>_<slot>` | Grams on the spool in the slot, see [Spool in each slot](deduction.md#spool-in-each-slot-and-the-check-at-print-start). Attributes: `item`, `label`, `stock` |
 
+One per printer, on the ha-bambulab printer device (not on the `Filament` device):
+
+| Entity | Description |
+|--------|-------------|
+| `sensor.<printer>_watch` | State for the Garmin watch app, contract v1. State: `prepare`, `running`, `pause`, `finish`, `failed`, `idle` or `offline`. Attributes: `v` (1), `pct`, `rem_min`, `end` (HH:MM), `layer`, `layers`, `job`, `nozzle`, `bed`, `chamber`, `hum` (first AMS), `slots` (first AMS: `n`, `c` colour, `t` name, `a` active), `cam` and `cover` (relative proxy paths with the current access token), `ents` (`pause`, `resume`, `stop`, `light` entity ids), `light`, `ts`. While heating (`prepare`) and when idle the values of the previous print are `null`. Its id does not follow the language of Home Assistant. `cam`, `cover`, `slots`, `ents` and `ts` are not stored by the recorder |
+
 One per integration:
 
 | Entity | Description |

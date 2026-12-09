@@ -16,6 +16,12 @@ Jedna na slot (každý slot AMS a externí cívka):
 |--------|-------|
 | `sensor.<zařízení>_<slot>` | Gramy na cívce ve slotu, viz [Cívka ve slotu](deduction.md#civka-ve-slotu-a-kontrola-pri-startu-tisku). Atributy: `item`, `label`, `stock` |
 
+Jedna na tiskárnu, na zařízení tiskárny z ha-bambulab (ne na zařízení `Filament`):
+
+| Entita | Popis |
+|--------|-------|
+| `sensor.<tiskárna>_watch` | Stav pro aplikaci do hodinek Garmin, kontrakt v1. Stav: `prepare`, `running`, `pause`, `finish`, `failed`, `idle` nebo `offline`. Atributy: `v` (1), `pct`, `rem_min`, `end` (HH:MM), `layer`, `layers`, `job`, `nozzle`, `bed`, `chamber`, `hum` (první AMS), `slots` (první AMS: `n`, `c` barva, `t` název, `a` aktivní), `cam` a `cover` (relativní cesty proxy s aktuálním přístupovým tokenem), `ents` (ID entit `pause`, `resume`, `stop`, `light`), `light`, `ts`. Při nahřívání (`prepare`) a v klidu jsou hodnoty minulého tisku `null`. ID nezávisí na jazyku Home Assistantu. `cam`, `cover`, `slots`, `ents` a `ts` recorder neukládá |
+
 Jedna na integraci:
 
 | Entita | Popis |

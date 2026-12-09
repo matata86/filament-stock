@@ -2,6 +2,10 @@
 
 Every release is listed with notes in the [GitHub releases](https://github.com/matata86/filament-stock/releases). This page lists what changed for users, one line per version.
 
+## 0.13.0
+
+- **0.13.0:** the integration is now called **PrintHub for ha-bambulab** (the domain stays `filament_stock`, nothing to reinstall). German translation of the integration, panel, card and documentation. New `sensor.<printer>_watch` per printer for the Garmin watch app (print state, progress, temperatures, AMS slots, camera and cover links).
+
 ## 0.9.0 – 0.12.0
 
 - **0.12.0:** changing a filament's colour in Home Assistant also sets it in the AMS slots holding it (own profiles, needs LAN only + developer mode). The slot that is printing is left alone. A slot set from an NFC tag gets the colour picked in Home Assistant. Also: the colour row has a field for your own colour code (`#RRGGBB`); a wrong code shows an error and saves nothing. The Colour filter is labelled "Colour" again, not "Change colour".

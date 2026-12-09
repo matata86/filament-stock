@@ -2,6 +2,10 @@
 
 Každé vydání je s poznámkami v [GitHub releases](https://github.com/matata86/filament-stock/releases). Tato stránka uvádí, co se změnilo pro uživatele, jedním řádkem na verzi.
 
+## 0.13.0
+
+- **0.13.0:** integrace se teď jmenuje **PrintHub for ha-bambulab** (doména zůstává `filament_stock`, nic se nepřeinstalovává). Německý překlad integrace, panelu, karty a dokumentace. Nový `sensor.<tiskárna>_watch` na každou tiskárnu pro aplikaci do hodinek Garmin (stav tisku, průběh, teploty, sloty AMS, odkazy na kameru a obálku).
+
 ## 0.9.0 – 0.12.0
 
 - **0.12.0:** změna barvy filamentu v Home Assistantu se přenese i do slotů AMS, ve kterých je (vlastní profily, potřebuje LAN Only + Developer Mode). Slot, který právě tiskne, se nemění. Slot nastavený NFC štítkem dostane barvu zvolenou v Home Assistantu. Dále: řada barev má pole na vlastní kód barvy (`#RRGGBB`); chybný kód ukáže chybu a nic neuloží. Filtr barvy má zase popisek „Barva“, ne „Změnit barvu“.
