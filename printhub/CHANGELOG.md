@@ -1,6 +1,7 @@
 # Changelog
 
 ## 0.6.1
+- Live print notification without the countdown timer: Android drew it glued to the shortened title. Remaining time and end time stay in the text.
 - The "print finished" / "print failed" notification shows the last camera frame (the finished part) instead of the cover image; the cover is used only when the printer has no camera.
 
 ## 0.6.0
