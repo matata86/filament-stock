@@ -1,0 +1,53 @@
+<strings>
+    <string id="AppName" scope="glance">PrintHub</string>
+    <string id="Loading" scope="glance">Načítám...</string>
+    <string id="StRunning" scope="glance">Tiskne</string>
+    <string id="StPause" scope="glance">Pozastaveno</string>
+    <string id="StPrepare" scope="glance">Příprava</string>
+    <string id="StFinish" scope="glance">Hotovo</string>
+    <string id="StFailed" scope="glance">Chyba tisku</string>
+    <string id="StIdle" scope="glance">Nečinná</string>
+    <string id="StOffline" scope="glance">Offline</string>
+    <string id="ErrSettingsS" scope="glance">Nastav v Connect</string>
+    <string id="ErrPhoneS" scope="glance">Bez telefonu</string>
+    <string id="Err401S" scope="glance">Špatný token</string>
+    <string id="Err404S" scope="glance">Senzor nenalezen</string>
+    <string id="ErrOtherS" scope="glance">Chyba</string>
+    <string id="SetUrl">Adresa Home Assistant (např. https://ha.example.com)</string>
+    <string id="SetToken">Dlouhodobý přístupový token</string>
+    <string id="SetEntity">Entita senzoru (prázdné = automaticky)</string>
+    <string id="ErrSettingsT">Chybí nastavení</string>
+    <string id="ErrSettingsH">V aplikaci Garmin Connect otevři nastavení PrintHub a vyplň adresu a token.</string>
+    <string id="ErrPhoneT">Telefon nepřipojen</string>
+    <string id="ErrPhoneH">Připoj hodinky k telefonu přes Bluetooth.</string>
+    <string id="Err401T">Špatný token</string>
+    <string id="Err401H">Home Assistant token odmítl. Vytvoř nový dlouhodobý token.</string>
+    <string id="Err404T">Senzor nenalezen</string>
+    <string id="Err404H">Zkontroluj nastavení Entita. Prázdné = automatická detekce (potřebuje integraci PrintHub nebo doplněk).</string>
+    <string id="ErrOtherT">Chyba spojení</string>
+    <string id="ErrOtherH">Kód chyby</string>
+    <string id="EndAt">Hotovo</string>
+    <string id="Layer">Vrstva</string>
+    <string id="Nozzle">Tryska</string>
+    <string id="Bed">Podložka</string>
+    <string id="Chamber">Komora</string>
+    <string id="Humidity">Vlhkost</string>
+    <string id="NoJob">Bez úlohy</string>
+    <string id="NoCamera">Kamera nedostupná</string>
+    <string id="CamLoading">Načítám kameru...</string>
+    <string id="MenuTitle">Ovládání</string>
+    <string id="MiPause">Pozastavit</string>
+    <string id="MiResume">Pokračovat</string>
+    <string id="MiStop">Zastavit</string>
+    <string id="MiLight">Světlo komory</string>
+    <string id="MiRefresh">Obnovit</string>
+    <string id="LightOn">Zapnuto</string>
+    <string id="LightOff">Vypnuto</string>
+    <string id="CfPause">Pozastavit tisk?</string>
+    <string id="CfStop">Zastavit tisk? Nelze pokračovat.</string>
+    <string id="NoPaused">Pozastaveno</string>
+    <string id="NoResumed">Pokračuje</string>
+    <string id="NoStopped">Zastaveno</string>
+    <string id="NoLight">Světlo přepnuto</string>
+    <string id="NoFail">Příkaz selhal</string>
+</strings>

@@ -1,0 +1,5 @@
+<properties>
+    <property id="url" type="string"></property>
+    <property id="token" type="string"></property>
+    <property id="entity" type="string"></property>
+</properties>

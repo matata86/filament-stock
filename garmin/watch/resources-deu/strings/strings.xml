@@ -1,0 +1,53 @@
+<strings>
+    <string id="AppName" scope="glance">PrintHub</string>
+    <string id="Loading" scope="glance">Lade...</string>
+    <string id="StRunning" scope="glance">Druckt</string>
+    <string id="StPause" scope="glance">Pausiert</string>
+    <string id="StPrepare" scope="glance">Vorbereitung</string>
+    <string id="StFinish" scope="glance">Fertig</string>
+    <string id="StFailed" scope="glance">Druckfehler</string>
+    <string id="StIdle" scope="glance">Bereit</string>
+    <string id="StOffline" scope="glance">Offline</string>
+    <string id="ErrSettingsS" scope="glance">In Connect einrichten</string>
+    <string id="ErrPhoneS" scope="glance">Kein Handy</string>
+    <string id="Err401S" scope="glance">Falsches Token</string>
+    <string id="Err404S" scope="glance">Sensor fehlt</string>
+    <string id="ErrOtherS" scope="glance">Fehler</string>
+    <string id="SetUrl">Home-Assistant-Adresse (z. B. https://ha.example.com)</string>
+    <string id="SetToken">Langlebiges Zugriffstoken</string>
+    <string id="SetEntity">Sensor-Entität (leer = automatisch)</string>
+    <string id="ErrSettingsT">Einstellungen fehlen</string>
+    <string id="ErrSettingsH">Öffne die PrintHub-Einstellungen in Garmin Connect und trage Adresse und Token ein.</string>
+    <string id="ErrPhoneT">Kein Handy verbunden</string>
+    <string id="ErrPhoneH">Verbinde die Uhr per Bluetooth mit dem Handy.</string>
+    <string id="Err401T">Falsches Token</string>
+    <string id="Err401H">Home Assistant hat das Token abgelehnt. Erstelle ein neues langlebiges Token.</string>
+    <string id="Err404T">Sensor nicht gefunden</string>
+    <string id="Err404H">Prüfe die Einstellung Entität. Leer = automatische Erkennung (benötigt die PrintHub-Integration oder das Add-on).</string>
+    <string id="ErrOtherT">Verbindungsfehler</string>
+    <string id="ErrOtherH">Fehlercode</string>
+    <string id="EndAt">Fertig</string>
+    <string id="Layer">Schicht</string>
+    <string id="Nozzle">Düse</string>
+    <string id="Bed">Bett</string>
+    <string id="Chamber">Kammer</string>
+    <string id="Humidity">AMS-Feuchte</string>
+    <string id="NoJob">Kein Auftrag</string>
+    <string id="NoCamera">Kamera nicht verfügbar</string>
+    <string id="CamLoading">Lade Kamera...</string>
+    <string id="MenuTitle">Steuerung</string>
+    <string id="MiPause">Pausieren</string>
+    <string id="MiResume">Fortsetzen</string>
+    <string id="MiStop">Stoppen</string>
+    <string id="MiLight">Kammerlicht</string>
+    <string id="MiRefresh">Aktualisieren</string>
+    <string id="LightOn">An</string>
+    <string id="LightOff">Aus</string>
+    <string id="CfPause">Druck pausieren?</string>
+    <string id="CfStop">Druck stoppen? Nicht fortsetzbar.</string>
+    <string id="NoPaused">Pausiert</string>
+    <string id="NoResumed">Läuft weiter</string>
+    <string id="NoStopped">Gestoppt</string>
+    <string id="NoLight">Licht umgeschaltet</string>
+    <string id="NoFail">Befehl fehlgeschlagen</string>
+</strings>

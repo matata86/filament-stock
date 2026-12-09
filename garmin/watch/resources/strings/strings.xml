@@ -1,0 +1,53 @@
+<strings>
+    <string id="AppName" scope="glance">PrintHub</string>
+    <string id="Loading" scope="glance">Loading...</string>
+    <string id="StRunning" scope="glance">Printing</string>
+    <string id="StPause" scope="glance">Paused</string>
+    <string id="StPrepare" scope="glance">Preparing</string>
+    <string id="StFinish" scope="glance">Finished</string>
+    <string id="StFailed" scope="glance">Print failed</string>
+    <string id="StIdle" scope="glance">Idle</string>
+    <string id="StOffline" scope="glance">Offline</string>
+    <string id="ErrSettingsS" scope="glance">Set up in Connect</string>
+    <string id="ErrPhoneS" scope="glance">No phone</string>
+    <string id="Err401S" scope="glance">Bad token</string>
+    <string id="Err404S" scope="glance">Sensor not found</string>
+    <string id="ErrOtherS" scope="glance">Error</string>
+    <string id="SetUrl">Home Assistant URL (e.g. https://ha.example.com)</string>
+    <string id="SetToken">Long-lived access token</string>
+    <string id="SetEntity">Sensor entity (empty = auto-detect)</string>
+    <string id="ErrSettingsT">Missing settings</string>
+    <string id="ErrSettingsH">Open the PrintHub settings in Garmin Connect and fill in the URL and token.</string>
+    <string id="ErrPhoneT">No phone connection</string>
+    <string id="ErrPhoneH">Connect the watch to the phone via Bluetooth.</string>
+    <string id="Err401T">Bad token</string>
+    <string id="Err401H">Home Assistant rejected the token. Create a new long-lived token.</string>
+    <string id="Err404T">Sensor not found</string>
+    <string id="Err404H">Check the Entity setting. Leave it empty for auto-detect (needs the PrintHub integration or the add-on).</string>
+    <string id="ErrOtherT">Request failed</string>
+    <string id="ErrOtherH">Error code</string>
+    <string id="EndAt">Done</string>
+    <string id="Layer">Layer</string>
+    <string id="Nozzle">Nozzle</string>
+    <string id="Bed">Bed</string>
+    <string id="Chamber">Chamber</string>
+    <string id="Humidity">AMS hum.</string>
+    <string id="NoJob">No job</string>
+    <string id="NoCamera">Camera unavailable</string>
+    <string id="CamLoading">Loading camera...</string>
+    <string id="MenuTitle">Control</string>
+    <string id="MiPause">Pause</string>
+    <string id="MiResume">Resume</string>
+    <string id="MiStop">Stop</string>
+    <string id="MiLight">Chamber light</string>
+    <string id="MiRefresh">Refresh</string>
+    <string id="LightOn">On</string>
+    <string id="LightOff">Off</string>
+    <string id="CfPause">Pause the print?</string>
+    <string id="CfStop">Stop the print? It cannot be resumed.</string>
+    <string id="NoPaused">Paused</string>
+    <string id="NoResumed">Resuming</string>
+    <string id="NoStopped">Stopped</string>
+    <string id="NoLight">Light toggled</string>
+    <string id="NoFail">Command failed</string>
+</strings>

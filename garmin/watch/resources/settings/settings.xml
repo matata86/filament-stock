@@ -1,0 +1,11 @@
+<settings>
+    <setting propertyKey="@Properties.url" title="@Strings.SetUrl">
+        <settingConfig type="alphaNumeric" />
+    </setting>
+    <setting propertyKey="@Properties.token" title="@Strings.SetToken">
+        <settingConfig type="alphaNumeric" />
+    </setting>
+    <setting propertyKey="@Properties.entity" title="@Strings.SetEntity">
+        <settingConfig type="alphaNumeric" />
+    </setting>
+</settings>

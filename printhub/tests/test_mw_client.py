@@ -49,9 +49,9 @@ class MwClient(unittest.IsolatedAsyncioTestCase):
 
     async def test_login_stores_token_securely(self):
         self.behaviour["user-service/user/login"] = (200, {"accessToken": "TOK", "expiresIn": 7776000})
-        self.behaviour["design-user-service/my/profile"] = (200, {"uid": 4711, "name": "martin"})
+        self.behaviour["design-user-service/my/profile"] = (200, {"uid": 4711, "name": "jane"})
         user = await self.mw.login_code("user@example.com", "123456")
-        self.assertEqual(user, "martin")
+        self.assertEqual(user, "jane")
         self.assertTrue(self.auth.logged_in)
         p = Path(self.tmp.name) / "auth.json"
         self.assertEqual(p.stat().st_mode & 0o777, 0o600)
@@ -167,7 +167,7 @@ class MwCollections(MwClient):
 
     async def asyncSetUp(self):
         await super().asyncSetUp()
-        self.auth.update(token="TOK", user="martin", uid=4711)
+        self.auth.update(token="TOK", user="jane", uid=4711)
         self.behaviour["design-service/my/favorites/listlite"] = (200, {"total": 2, "hits": [
             {"id": 20, "title": "Dílna", "designCnt": 3, "designCover": ["https://a.bblmw.com/x"]},
             {"id": 10, "title": "Default Collection", "designCnt": 101, "isDefault": True, "designCover": []}]})
