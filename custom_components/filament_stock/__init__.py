@@ -35,6 +35,7 @@ from .logic import (
     swatch,
 )
 from .panel import async_setup_panel
+from .watch import ROLES
 
 _LOGGER = logging.getLogger(__name__)
 PLATFORMS = [Platform.BINARY_SENSOR, Platform.BUTTON, Platform.NUMBER, Platform.SENSOR]
@@ -45,10 +46,12 @@ SYNC_INTERVAL = timedelta(minutes=15)
 
 LOW_MESSAGE = {
     "cs": ("Dochází filament", "{item}: zbývá {grams:.0f} g (práh {low:.0f} g)."),
+    "de": ("Filament geht zur Neige", "{item}: noch {grams:.0f} g (Schwelle {low:.0f} g)."),
     "en": ("Filament running low", "{item}: {grams:.0f} g left (threshold {low:.0f} g)."),
 }
 SHORTAGE_MESSAGE = {
     "cs": ("Filament v AMS nemusí stačit", "{item}: tisk potřebuje {need:.0f} g, na cívce zbývá {loaded:.0f} g."),
+    "de": ("Filament im AMS reicht eventuell nicht", "{item}: der Druck braucht {need:.0f} g, auf der Spule sind noch {loaded:.0f} g."),
     "en": ("Filament in the AMS may run out", "{item}: the print needs {need:.0f} g, the spool holds {loaded:.0f} g."),
 }
 SHORTAGE_EVENT = f"{DOMAIN}_shortage"
@@ -80,6 +83,11 @@ class Stock:
         self._store: Store = Store(hass, 1, f"{DOMAIN}.{entry.entry_id}")
         self._printer: dict[str, str] = {}  # translation_key -> entity_id
         self._slots: dict[str, str] = {}  # entity_id -> slot name
+        self.printer_device: dr.DeviceEntry | None = None
+        self.serial: str | None = None  # printer serial number, from ha-bambulab's unique_id
+        self.watch_entities: dict[str, str] = {}  # watch payload role -> entity_id
+        self.watch_trays: dict[int, str] = {}  # slot 1..4 of the first AMS -> tray entity_id
+        self.watch_humidity: str | None = None  # humidity sensor of the first AMS
         self.slot_items: dict[str, str | None] = {}  # slot name -> item key loaded in it
         self.signal_slots = f"{DOMAIN}_slots_{entry.entry_id}"
         self._checked = False  # the running job was compared with the loaded spools
@@ -178,11 +186,18 @@ class Stock:
         """Find the ha-bambulab entities of the printer, its AMS units and the external spool."""
         ent_reg, dev_reg = er.async_get(self.hass), dr.async_get(self.hass)
         printer_id = self.entry.data[CONF_PRINTER]
+        self.printer_device = dev_reg.async_get(printer_id)
         for entity in er.async_entries_for_device(ent_reg, printer_id):
             if entity.platform == SOURCE_PLATFORM and entity.translation_key:
+                if (role := ROLES.get((entity.domain, entity.translation_key))):
+                    self.watch_entities[role] = entity.entity_id
+                if entity.domain != "sensor":
+                    continue  # 'camera' is also a switch, sensors keep their own keys
                 self._printer[entity.translation_key] = entity.entity_id
+                if entity.translation_key == "print_status":
+                    self.serial = entity.unique_id.removesuffix("_print_status")
         for entity in ent_reg.entities.values():
-            if entity.platform != SOURCE_PLATFORM or entity.translation_key not in ("tray", "external_spool"):
+            if entity.platform != SOURCE_PLATFORM or entity.translation_key not in ("tray", "external_spool", "humidity"):
                 continue
             device = dev_reg.async_get(entity.device_id) if entity.device_id else None
             if device is None or device.via_device_id != printer_id:
@@ -192,7 +207,14 @@ class Stock:
                 continue
             # ha-bambulab names child devices '<printer>_AMS_1', '<printer>_AMS_HT_1'.
             ams = re.search(r"AMS_(HT_)?(\d+)$", device.name or "")
+            first_ams = ams is None or (not ams.group(1) and ams.group(2) == "1")
+            if entity.translation_key == "humidity":
+                if first_ams:
+                    self.watch_humidity = entity.entity_id
+                continue
             tray = re.search(r"_tray_(\d+)$", entity.unique_id)
+            if tray and first_ams:
+                self.watch_trays[int(tray.group(1))] = entity.entity_id
             if ams and ams.group(1):
                 self._slots[entity.entity_id] = f"AMS HT {ams.group(2)}"
             elif tray:

@@ -1,4 +1,4 @@
-site_name: Filament Stock
+site_name: PrintHub for ha-bambulab
 site_url: https://matata86.github.io/filament-stock/
 site_description: A filament stock in grams for Bambu Lab printers in Home Assistant
 repo_url: https://github.com/matata86/filament-stock
@@ -66,6 +66,27 @@ plugins:
             Storage format: Formát úložiště
             Changelog: Změny
             Support: Podpora
+        - locale: de
+          name: Deutsch
+          build: true
+          site_description: Filamentlager in Gramm für Bambu-Lab-Drucker in Home Assistant
+          nav_translations:
+            Home: Start
+            Getting started: Erste Schritte
+            Installation: Installation
+            Bambu profiles: Bambu-Profile
+            Using it: Verwendung
+            Dashboard card: Dashboard-Karte
+            Barcodes and labels: Barcodes und Etiketten
+            NFC tags: NFC-Tags
+            How deduction works: So funktioniert der Abzug
+            Entities and options: Entitäten und Optionen
+            FAQ: FAQ
+            Reference: Referenz
+            Websocket API: Websocket-API
+            Storage format: Speicherformat
+            Changelog: Änderungen
+            Support: Unterstützung
 
 markdown_extensions:
   - admonition

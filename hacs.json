@@ -1,5 +1,5 @@
 {
-  "name": "Filament Stock",
+  "name": "PrintHub for ha-bambulab",
   "content_in_root": false,
   "render_readme": true,
   "homeassistant": "2025.1.0"

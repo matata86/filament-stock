@@ -1,6 +1,8 @@
-<p align="center"><img src="https://raw.githubusercontent.com/matata86/filament-stock/master/custom_components/filament_stock/brand/icon.png" alt="Filament Stock logo" width="96"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/matata86/filament-stock/master/custom_components/filament_stock/brand/icon.png" alt="PrintHub logo" width="96"></p>
 
-# Filament Stock
+# PrintHub for ha-bambulab
+
+Formerly **Filament Stock**. The integration keeps its domain `filament_stock`, so existing installs update in place.
 
 [![HACS Custom](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://hacs.xyz)
 [![GitHub release](https://img.shields.io/github/v/release/matata86/filament-stock)](https://github.com/matata86/filament-stock/releases)
@@ -11,11 +13,11 @@
 [![Bitcoin](https://img.shields.io/badge/Bitcoin-donate-F7931A?logo=bitcoin&logoColor=white)](#support)
 
 [![Open your Home Assistant instance and open the repository inside HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=matata86&repository=filament-stock&category=integration)
-[![Open your Home Assistant instance and start setting up Filament Stock](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=filament_stock)
+[![Open your Home Assistant instance and start setting up PrintHub](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=filament_stock)
 
 A filament stock in grams for Bambu Lab printers in Home Assistant. After every print it reads what each slot used from the community integration [ha-bambulab](https://github.com/greghesp/ha-bambulab) and deducts it from the right filament. The stock items come from your Bambu filament profiles, so there is nothing to create in Home Assistant. Scan the barcode on a box to add a spool, optionally let an AI Task entity read a spool label, and keep an eye on everything in a dashboard card.
 
-**Documentation:** [English](https://matata86.github.io/filament-stock/) | [Česky](https://matata86.github.io/filament-stock/cs/)
+**Documentation:** [English](https://matata86.github.io/filament-stock/) | [Česky](https://matata86.github.io/filament-stock/cs/) | [Deutsch](https://matata86.github.io/filament-stock/de/)
 
 ## Features
 
@@ -29,7 +31,8 @@ A filament stock in grams for Bambu Lab printers in Home Assistant. After every 
 - NFC tags on filament cards: link a tag in the filament dialog; scanning it (Home Assistant app or an ESPHome reader) fires `filament_stock_tag` with the filament for your automations, and a spool loaded into an AMS slot within 20 seconds gets that filament set, or `filament_stock.set_slot` sets a slot you choose (LAN only + developer mode).
 - An unknown code is assigned once with three picks (Brand, Material, Colour); next time it is recognised. Optionally photograph the label and let an AI Task entity suggest the filament.
 - Your profiles come from the public `bambu_lab.get_filament_data` service of ha-bambulab: read at start, every 15 minutes and with a button.
-- English and Czech.
+- A watch sensor per printer (`sensor.<printer>_watch`) with the print state, progress, temperatures, AMS slots and camera links in one entity, for the Garmin watch app.
+- English, Czech and German.
 
 ## Requirements
 
@@ -85,6 +88,12 @@ One per spool slot (each AMS slot and the external spool):
 | Entity | Description |
 |--------|-------------|
 | `sensor.<device>_<slot>` | Grams on the spool in the slot: the stock left after whole spools. Attributes: `item`, `label`, `stock` |
+
+One per printer, on the ha-bambulab printer device:
+
+| Entity | Description |
+|--------|-------------|
+| `sensor.<printer>_watch` | State for the watch app: the print state (`prepare`, `running`, `pause`, `finish`, `failed`, `idle`, `offline`). Attributes (contract v1): `v`, `pct`, `rem_min`, `end`, `layer`, `layers`, `job`, `nozzle`, `bed`, `chamber`, `hum`, `slots`, `cam`, `cover`, `ents`, `light`, `ts` |
 
 One per integration:
 

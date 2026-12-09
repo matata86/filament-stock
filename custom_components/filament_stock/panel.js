@@ -58,6 +58,33 @@ export const STRINGS = {
     none: "Neznámý kód {code}. Zatím žádný filament: nastavte nejdřív profil na slotu AMS.",
     error: "Chyba: ",
   },
+  de: {
+    title: "Filamentlager",
+    hint: "Scanne den Barcode auf der Schachtel oder Spule, um eine Spule hinzuzufügen.",
+    scan: "Barcode scannen",
+    stop: "Stopp",
+    code: "Barcode",
+    add: "Hinzufügen",
+    scan_desc: "Richte die Kamera auf den Barcode auf der Schachtel oder Spule.",
+    no_camera: "Keine Kamera verfügbar (dafür braucht es die Home Assistant App oder HTTPS). Gib den Code stattdessen ein.",
+    camera_error: "Kamerafehler: ",
+    misread: "Falsch gelesen, halte die Kamera ruhig und versuche es erneut.",
+    added: "{label}: +{added} g, jetzt {grams} g",
+    undo: "Rückgängig",
+    undone: "Rückgängig gemacht, die Spule ist wieder abgezogen. Der Code bleibt zugeordnet (entferne ihn beim Filament).",
+    unknown: "Unbekannter Code {code}. Welches Filament ist das?",
+    brand: "Marke",
+    material: "Material",
+    color: "Farbe",
+    photo: "Etikett fotografieren",
+    shoot: "Foto aufnehmen",
+    reading: "Etikett wird gelesen…",
+    read: "Auf dem Etikett steht: {brand} {material} {color}. Prüfe die Auswahl und ordne zu.",
+    read_none: "Auf dem Etikett steht: {brand} {material} {color}. Kein passendes Filament im Lager, wähle es von Hand.",
+    assign: "Zuordnen und Spule hinzufügen",
+    none: "Unbekannter Code {code}. Noch keine Filamente: stelle zuerst das Profil an einem AMS-Slot ein.",
+    error: "Fehler: ",
+  },
 };
 
 // EAN-8/UPC-A/EAN-13/GTIN-14: the last digit checks the rest, so a misread digit fails.
@@ -201,7 +228,7 @@ class FilamentStockPanel extends HTMLElement {
 
   async _build() {
     await loadHaElements();
-    const t = (this._t = STRINGS[this._hass.language] || STRINGS.en);
+    const t = (this._t = STRINGS[String(this._hass.language || "en").slice(0, 2)] || STRINGS.en);
     const root = this.attachShadow({ mode: "open" });
     root.append(
       el("style", {

@@ -88,6 +88,7 @@ PALETTE = {
 }
 COLOR_NAMES = {
     "cs": dict(zip(PALETTE, "černá bílá šedá červená oranžová žlutá zelená modrá fialová růžová hnědá béžová".split())),
+    "de": dict(zip(PALETTE, "schwarz weiß grau rot orange gelb grün blau lila rosa braun beige".split())),
 }
 
 
@@ -407,7 +408,7 @@ def filament_settings(key: str, meta: dict, profile: dict) -> dict | None:
     }
 
 
-LABEL_LANGUAGES = {"cs": "Czech", "en": "English"}
+LABEL_LANGUAGES = {"cs": "Czech", "de": "German", "en": "English"}
 
 
 def label_prompt(items: dict[str, str], language: str = "en") -> str:

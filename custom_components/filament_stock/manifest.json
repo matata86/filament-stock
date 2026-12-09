@@ -1,6 +1,6 @@
 {
   "domain": "filament_stock",
-  "name": "Filament Stock",
+  "name": "PrintHub for ha-bambulab",
   "after_dependencies": ["bambu_lab"],
   "codeowners": ["@matata86"],
   "config_flow": true,
@@ -10,5 +10,5 @@
   "iot_class": "calculated",
   "issue_tracker": "https://github.com/matata86/filament-stock/issues",
   "requirements": [],
-  "version": "0.12.0"
+  "version": "0.13.0"
 }

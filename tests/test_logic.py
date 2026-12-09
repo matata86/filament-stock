@@ -91,6 +91,7 @@ def test_name_color():
     assert name_color("Professional Lab PETG Red Matte") == "DC1E1E"
     assert name_color("Smart Print PLA pastelově oranžová") == "FF8200"
     assert name_color("Generic PETG") is None and name_color(None) is None
+    assert name_color("Generic PLA Schwarz") == "000000" and name_color("PETG Grün") == "28A03C"
     # The slot colour wins over the guess from the name.
     profile = {"name": "Smart Print PETG šedá", "filament_type": "PETG"}
     assert profile_facts(profile)["color"] == "808080"

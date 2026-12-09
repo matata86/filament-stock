@@ -1,0 +1,99 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "PrintHub for ha-bambulab",
+        "description": "Wähle den Drucker, den die Integration Bambu Lab (ha-bambulab) hinzugefügt hat.",
+        "data": {
+          "printer_device": "Drucker"
+        }
+      }
+    },
+    "error": {
+      "not_printer": "Dieses Gerät ist kein Drucker (kein Sensor für das Druckgewicht). Wähle den Drucker selbst, nicht das AMS."
+    },
+    "abort": {
+      "already_configured": "Dieser Drucker ist bereits eingerichtet."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "menu_options": {
+          "edit_item": "Filament umbenennen",
+          "remove_item": "Filament entfernen",
+          "settings": "Einstellungen"
+        }
+      },
+      "remove_item": {
+        "title": "Filament entfernen",
+        "data": {
+          "items": "Zu entfernende Filamente"
+        }
+      },
+      "settings": {
+        "data": {
+          "waste_percent": "Zuschlag für Abfall (Spülen, Fehlstarts)",
+          "low_threshold_g": "Schwelle für niedrigen Bestand",
+          "spool_weight_g": "Gewicht einer neuen Spule",
+          "ai_task_entity": "KI zum Lesen des Etiketts (unbekannter Barcode)"
+        },
+        "data_description": {
+          "ai_task_entity": "Optional: eine KI-Aufgaben-Entität, die Bilder annimmt. Ist ein Barcode unbekannt, bietet das Panel an, das Etikett zu fotografieren, und die KI schlägt das Filament vor."
+        }
+      },
+      "edit_item": {
+        "title": "Filament umbenennen",
+        "description": "Filamente stammen aus den Bambu-Profilen (AMS-Slots, deine eigenen Profile in Bambu Studio). Hier überschreibst du nur den in Home Assistant angezeigten Namen. Leer lassen, um den Namen von Bambu zu verwenden.",
+        "data": {
+          "item": "Filament",
+          "name": "Eigener Name (leer = von Bambu)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "number": {
+      "stock": {
+        "name": "{item}"
+      }
+    },
+    "button": {
+      "add_spool": {
+        "name": "{item} Spule hinzufügen"
+      },
+      "sync": {
+        "name": "Profile neu laden"
+      }
+    },
+    "binary_sensor": {
+      "low": {
+        "name": "{item} niedrig"
+      }
+    },
+    "sensor": {
+      "slot": {
+        "name": "{slot}"
+      },
+      "watch": {
+        "name": "Uhr"
+      }
+    }
+  },
+  "services": {
+    "set_slot": {
+      "name": "AMS-Slot setzen",
+      "description": "Setzt einen AMS-Slot auf einen Lagerartikel (Filamentprofil und Farbe), zum Beispiel aus einer Benachrichtigung nach dem Scannen eines NFC-Tags.",
+      "fields": {
+        "entity_id": {
+          "name": "Slot",
+          "description": "Sensor des AMS-Slots."
+        },
+        "key": {
+          "name": "Artikel",
+          "description": "Artikelschlüssel, wie im Ereignis filament_stock_tag."
+        }
+      }
+    }
+  }
+}
