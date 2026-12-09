@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.6.1
+- The "print finished" / "print failed" notification shows the last camera frame (the finished part) instead of the cover image; the cover is used only when the printer has no camera.
+
 ## 0.6.0
 - Renamed to PrintHub and moved to the PrintHub repository. New slug `printhub`, prebuilt images on GHCR for amd64 and aarch64 (an add-on installed from the old private source has to be removed and installed again).
 - Any ha-bambulab printer: `printer_serial` is optional (empty = the first printer found). Printer, AMS, camera and Filament Stock entities are found through the HA device and entity registries by translation key, so English or other-language entity IDs work.

@@ -40,6 +40,8 @@ class FakePrinter:
         return []
 
     async def image_entity(self, kind):
+        if kind == "camera":
+            return "camera.p2s", "camera_proxy"
         return "image.cover", "image_proxy"
 
 
@@ -103,7 +105,7 @@ class TestLive(unittest.TestCase):
         self.assertEqual(len(msgs), 6, msgs)
         self.assertIn("0 %", msgs[1])
         self.assertEqual(msgs[4:], ["clear_notification", "Tisk je hotový"])
-        self.assertIn("image", ha.calls[5]["data"])
+        self.assertEqual(ha.calls[5]["data"]["image"], "/api/camera_proxy/camera.p2s")  # last camera frame, not the cover
 
     def test_failed_clear_is_retried(self):
         ha, live, step = make()

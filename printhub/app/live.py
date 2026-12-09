@@ -1,7 +1,7 @@
 """Live print status for the phone: Android Live Update notification and a PNG card for the HA Picture widget.
 
 Polls the printer every POLL seconds. While printing it keeps one ongoing notification (tag p2s_live) with a
-progress bar and countdown; on finish/failure it swaps it for a normal notification with the cover image.
+progress bar and countdown; on finish/failure it swaps it for a normal notification with the last camera frame (cover without camera).
 The card (media/p2s/karta.png) is redrawn when what it shows changes; HA shows it via a local_file camera.
 """
 import asyncio
@@ -95,9 +95,9 @@ class Live:
         self._card_key = None
         self._cover = (None, b"")  # (cover entity state, bytes)
 
-    async def cover_url(self) -> str:
+    async def cover_url(self, kind: str = "cover") -> str:
         try:
-            ent, proxy = await self.printer.image_entity("cover")
+            ent, proxy = await self.printer.image_entity(kind)
         except HAError:
             return ""
         return f"/api/{proxy}/{ent}" if ent else ""
@@ -156,9 +156,10 @@ class Live:
         if self._end:
             msg = tr("The print is finished") if self._end == "finish" else tr("The print failed")
             data = {"tag": f"{TAG}_end", "channel": "printhub", "clickAction": await self.notifier._click_path()}
-            cover = await self.cover_url() if info.get("cover") else ""
-            if cover:
-                data["image"] = cover
+            # last camera frame shows the finished part; cover image only when the printer has no camera
+            image = await self.cover_url("camera") or (await self.cover_url() if info.get("cover") else "")
+            if image:
+                data["image"] = image
             if await self._send({"title": info.get("job") or info.get("name") or "PrintHub", "message": msg, "data": data}):
                 self._end = None
 
