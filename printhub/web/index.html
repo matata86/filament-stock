@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>PrintHub</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="status"><div id="st-main"></div></header>
+
+<main id="view"></main>
+
+<nav id="nav" aria-label="Main navigation" data-i18n-aria="Main navigation">
+  <a href="#/browse" data-route="browse"><span class="ind" data-icon="explore"></span><span class="lbl" data-i18n="Discover">Discover</span></a>
+  <a href="#/printer" data-route="printer"><span class="ind" data-icon="printer"></span><span class="lbl" data-i18n="Printer">Printer</span></a>
+  <a href="#/jobs" data-route="jobs"><span class="ind" data-icon="jobs"><i class="navdot" hidden></i></span><span class="lbl" data-i18n="Jobs">Jobs</span></a>
+  <a href="#/account" data-route="account"><span class="ind" data-icon="user"></span><span class="lbl" data-i18n="Account">Account</span></a>
+</nav>
+
+<div id="toasts" aria-live="assertive"></div>
+
+<dialog id="dlg">
+  <form method="dialog">
+    <div id="dlg-icon" class="dlg-icon"></div>
+    <h3 id="dlg-title"></h3>
+    <div id="dlg-body"></div>
+    <div class="dlg-actions">
+      <button value="cancel" class="btn text" data-i18n="Back">Back</button>
+      <button value="ok" id="dlg-ok" class="btn filled">OK</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>

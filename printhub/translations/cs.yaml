@@ -1,0 +1,17 @@
+configuration:
+  printer_serial:
+    name: Sériové číslo tiskárny
+    description: Sériové číslo tiskárny tak, jak ho zná integrace ha-bambulab. Prázdné = první tiskárna z ha-bambulab.
+  notify_service:
+    name: Notifikační služba
+    description: Název služby notify (bez "notify."), například mobile_app_muj_telefon. Prázdné = bez notifikací.
+  allowed_user_id:
+    name: ID uživatele pro akce z telefonu
+    description: Akce z notifikací a sdílení přijme jen od tohoto uživatele HA (ID z Nastavení, Lidé, Uživatelé). Prázdné = jen správci Home Assistantu.
+  slicer_url:
+    name: Adresa slicer API
+    description: Adresa doplňku Bambu Studio API v síti Supervisoru.
+  default_timelapse:
+    name: Timelapse ve výchozím stavu
+  default_bed_leveling:
+    name: Vyrovnání podložky ve výchozím stavu

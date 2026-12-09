@@ -1,0 +1,17 @@
+configuration:
+  printer_serial:
+    name: Seriennummer des Druckers
+    description: Seriennummer des Druckers, wie sie die Integration ha-bambulab kennt. Leer = der erste Drucker aus ha-bambulab.
+  notify_service:
+    name: Benachrichtigungsdienst
+    description: Name des notify-Dienstes (ohne "notify."), zum Beispiel mobile_app_mein_telefon. Leer = keine Benachrichtigungen.
+  allowed_user_id:
+    name: Benutzer-ID für Aktionen vom Telefon
+    description: Aktionen aus Benachrichtigungen und Teilen werden nur von diesem HA-Benutzer angenommen (ID unter Einstellungen, Personen, Benutzer). Leer = nur Home-Assistant-Administratoren.
+  slicer_url:
+    name: Adresse der Slicer-API
+    description: Adresse des Add-ons Bambu Studio API im Supervisor-Netzwerk.
+  default_timelapse:
+    name: Zeitraffer standardmäßig
+  default_bed_leveling:
+    name: Bettnivellierung standardmäßig

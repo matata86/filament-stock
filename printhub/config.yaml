@@ -1,0 +1,39 @@
+name: PrintHub
+version: "0.6.0"
+slug: printhub
+url: https://github.com/matata86/printhub
+description: Print MakerWorld models on a Bambu Lab printer from your phone. Downloads the model, slices it in Home Assistant, shows time and filament, maps the AMS slots and starts the print through ha-bambulab after you confirm.
+arch:
+  - amd64
+  - aarch64
+image: ghcr.io/matata86/printhub-addon-{arch}
+init: true
+startup: services
+boot: auto
+homeassistant_api: true
+ingress: true
+ingress_port: 8099
+ingress_stream: true
+panel_icon: mdi:printer-3d
+panel_title: PrintHub
+panel_admin: true
+map:
+  - media:rw
+backup_exclude:
+  - auth.json
+  - thumbs/*
+  - jobs/*
+options:
+  printer_serial: ""
+  notify_service: ""
+  allowed_user_id: ""
+  slicer_url: "http://b6031654-bambu-studio-api:3000"
+  default_timelapse: false
+  default_bed_leveling: true
+schema:
+  printer_serial: str?
+  notify_service: str?
+  allowed_user_id: str?
+  slicer_url: str
+  default_timelapse: bool
+  default_bed_leveling: bool

@@ -1,0 +1,17 @@
+configuration:
+  printer_serial:
+    name: Printer serial number
+    description: Serial number of the printer as known to the ha-bambulab integration. Empty = the first ha-bambulab printer.
+  notify_service:
+    name: Notification service
+    description: Name of the notify service (without "notify."), for example mobile_app_my_phone. Empty = no notifications.
+  allowed_user_id:
+    name: User ID for actions from the phone
+    description: Notification actions and shares are accepted only from this HA user (ID from Settings, People, Users). Empty = Home Assistant administrators only.
+  slicer_url:
+    name: Slicer API address
+    description: Address of the Bambu Studio API add-on in the Supervisor network.
+  default_timelapse:
+    name: Timelapse by default
+  default_bed_leveling:
+    name: Bed leveling by default
