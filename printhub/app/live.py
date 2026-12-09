@@ -73,7 +73,8 @@ def live_payload(info: dict, cover_url: str, click: str) -> dict:
     data = {"tag": TAG, "live_update": True, "alert_once": True, "sticky": True, "channel": "p2s_live",
             "notification_icon": "mdi:printer-3d", "color": ACCENT_HEX, "progress": pct, "progress_max": 100,
             "clickAction": click}
-    # no chronometer/when: Android draws the countdown glued to the (ellipsized) title; the message has both times
+    if st == "running" and end:
+        data.update(chronometer=True, when=end)
     if cover_url:
         data["icon_url"] = cover_url
     # styled progress (app 2026.12+, Android 16+; older apps ignore the keys): bar in the colour of the
@@ -81,7 +82,10 @@ def live_payload(info: dict, cover_url: str, click: str) -> dict:
     c = bar_color(info.get("slots"))
     data.update(progress_segments=[{"length": 100, "color": c}], progress_tracker_icon="mdi:printer-3d-nozzle",
                 progress_tracker_color=c, progress_start_icon="mdi:printer-3d", progress_end_icon="mdi:flag-checkered")
-    return {"title": info.get("job") or info.get("name") or "PrintHub", "message": " · ".join(parts), "data": data}
+    title = info.get("job") or info.get("name") or "PrintHub"
+    if "when" in data:  # Android draws the countdown right after the title with no gap
+        title += " ·"
+    return {"title": title, "message": " · ".join(parts), "data": data}
 
 
 class Live:
