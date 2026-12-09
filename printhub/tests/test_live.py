@@ -67,7 +67,8 @@ class TestLive(unittest.TestCase):
         self.assertTrue(d["live_update"])
         self.assertEqual((d["progress"], d["progress_max"], d["when"]), (48, 100, 1796763300))
         self.assertTrue(d["chronometer"])
-        self.assertTrue(p["title"].endswith(" ·"))  # gap before the countdown Android draws after the title
+        self.assertTrue(p["title"].endswith(" · \u2060"))  # gap before the countdown Android draws after the title
+        self.assertNotIn("zbývá", p["message"])  # the countdown shows it
         for bad in ("image", "persistent", "group"):  # each one cancels the Live Update promotion
             self.assertNotIn(bad, d)
         self.assertIn("vrstva 120/250", p["message"])

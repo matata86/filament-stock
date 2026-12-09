@@ -63,9 +63,10 @@ def live_payload(info: dict, cover_url: str, click: str) -> dict:
     rem = fmt_duration((info.get("remaining_h") or 0) * 3600)
     parts = [f"{pct} %"]
     if st == "running":
-        parts.append(tr("{time} left", time=rem))
-        if end:
+        if end:  # the countdown next to the title already shows the remaining time
             parts.append(tr("done at {time}", time=clock(end)))
+        else:
+            parts.append(tr("{time} left", time=rem))
     else:
         parts.append(tr(STATE_TEXT.get(st, st)).lower())
     if info.get("layers"):
@@ -84,7 +85,7 @@ def live_payload(info: dict, cover_url: str, click: str) -> dict:
                 progress_tracker_color=c, progress_start_icon="mdi:printer-3d", progress_end_icon="mdi:flag-checkered")
     title = info.get("job") or info.get("name") or "PrintHub"
     if "when" in data:  # Android draws the countdown right after the title with no gap
-        title += " ·"
+        title += " · \u2060"  # word joiner keeps the trailing space from being trimmed
     return {"title": title, "message": " · ".join(parts), "data": data}
 
 

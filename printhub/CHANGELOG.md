@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.6.2
+- Live print notification: "time left" is dropped from the text when the countdown is shown, and a space follows the separator before the countdown.
+
 ## 0.6.1
 - Live print notification: a separator after the title, Android drew the countdown glued to it.
 - Add-on icon.
