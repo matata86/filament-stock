@@ -70,6 +70,8 @@ class WatchSensor(SensorEntity):
     _attr_should_poll = False
     _attr_translation_key = "watch"
     _attr_icon = "mdi:watch"
+    # cam/cover carry access tokens: keep them (and the bulky rest) out of the recorder database.
+    _unrecorded_attributes = frozenset({"cam", "cover", "slots", "ents", "ts"})
 
     def __init__(self, stock) -> None:
         self.stock = stock
@@ -78,13 +80,13 @@ class WatchSensor(SensorEntity):
         device = stock.printer_device
         self._attr_device_info = DeviceInfo(identifiers=device.identifiers)
         self.entity_id = f"sensor.{slugify(device.name_by_user or device.name or stock.serial)}_watch"
-        self._attr_native_value, self._attr_extra_state_attributes = self._build()
+        self._attr_extra_state_attributes = {}
 
     def _build(self) -> tuple[str, dict]:
-        states = self.hass.states if self.hass else None
+        states = self.hass.states
 
         def get(entity_id):
-            return states.get(entity_id) if states and entity_id else None
+            return states.get(entity_id) if entity_id else None
 
         roles = {}
         for role, entity_id in self.stock.watch_entities.items():
@@ -99,7 +101,7 @@ class WatchSensor(SensorEntity):
     def _changed(self, _event: Event | None = None) -> None:
         state, attrs = self._build()
         if state == self._attr_native_value and {k: v for k, v in attrs.items() if k != "ts"} == {
-                k: v for k, v in (self._attr_extra_state_attributes or {}).items() if k != "ts"}:
+                k: v for k, v in self._attr_extra_state_attributes.items() if k != "ts"}:
             return
         self._attr_native_value, self._attr_extra_state_attributes = state, attrs
         self.async_write_ha_state()
