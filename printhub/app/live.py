@@ -19,6 +19,8 @@ from .printer import ACTIVE_STATES, IDLE_STATES
 
 log = logging.getLogger("p2st.live")
 POLL = 30
+# HA cloud push allows 500 notifications a day: progress-only updates at most every 5 % and 3 min
+STEP_PCT, MIN_GAP = 5, 180
 TAG = "p2s_live"
 ACCENT_HEX = "#00AE42"
 STATE_TEXT = {"prepare": "Preparing", "running": "Printing", "pause": "Paused",
@@ -94,6 +96,7 @@ class Live:
         self.cfg, self.ha, self.printer, self.notifier = cfg, ha, printer, notifier
         self.card_path = card_path
         self._sent = ("init", -1)  # (state, pct) of the last live notification; init: clear a leftover after restart
+        self._sent_at = 0.0
         self._end = None  # finish/failed waiting to be announced
         self._prev_state = None
         self._card_key = None
@@ -147,9 +150,15 @@ class Live:
         if st in ACTIVE_STATES:
             key = (st, int(info.get("progress") or 0), bar_color(info.get("slots")))
             self._end = None
-            if key != self._sent and await self._send(live_payload(
+            if key == self._sent:
+                return
+            prev = self._sent if isinstance(self._sent, tuple) and len(self._sent) == 3 else None
+            if (prev and (prev[0], prev[2]) == (key[0], key[2])
+                    and (key[1] - prev[1] < STEP_PCT or time.monotonic() - self._sent_at < MIN_GAP)):
+                return  # progress only: the countdown keeps running on the phone meanwhile
+            if await self._send(live_payload(
                     info, await self.cover_url() if info.get("cover") else "", await self.notifier._click_path())):
-                self._sent = key
+                self._sent, self._sent_at = key, time.monotonic()
             return
         if self._prev_state in ACTIVE_STATES and st in ("finish", "failed"):
             self._end = st

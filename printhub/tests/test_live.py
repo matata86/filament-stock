@@ -98,7 +98,10 @@ class TestLive(unittest.TestCase):
             await step(RUN)                               # live
             await step(dict(RUN, progress=48.9))          # same percent: nothing
             await step({"state": "unknown"})              # MQTT blip: ignored
-            await step(dict(RUN, progress=49))            # update
+            await step(dict(RUN, progress=60))            # +5 % but under 3 min: nothing
+            live._sent_at -= 200
+            await step(dict(RUN, progress=52))            # under 5 %: nothing
+            await step(dict(RUN, progress=60))            # update
             await step(dict(RUN, state="finish"))         # clear + done
             await step({"state": "idle"})                 # nothing
         asyncio.run(go())

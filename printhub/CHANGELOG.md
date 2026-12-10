@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- Live print notification: progress-only updates are sent at most every 5 % and 3 minutes (the countdown keeps running on the phone). Short prints used to send an update every poll, and a day of printing ran into the Home Assistant cloud limit of 500 notifications a day.
+
 ## 0.6.3
 - Jobs tab: new section "On the printer" lists the print files cached by ha-bambulab (thumbnail, name, size, date, newest first, 20 at a time). Tapping one creates a job that is already sliced, so it goes straight to "Ready" (time, filament, AMS mapping) without the slicer, and prints through the usual flow. A file without G-code is sliced as usual. Needs the ha-bambulab print history service (`bambu_lab/print_history`).
 - New options `printer_host` (printer IP) and `printer_access_code` (LAN access code from the printer screen). With both set, the "On the printer" section lists the real content of the printer storage (the root and `/cache`, read over FTPS) instead of the ha-bambulab print history. Thumbnails come from the 3MF (downloaded once, small cache in `/data/sdcache`), and a file already on the card prints without any upload. Without the options the list falls back to the print history.
