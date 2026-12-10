@@ -171,6 +171,7 @@ const I18N = {
     'Ready to print': 'Připraveno k tisku',
     'Earlier': 'Dříve',
     'On the printer': 'V tiskárně',
+    '(print history)': '(historie tisků)',
     'No print files on the printer.': 'V tiskárně nejsou žádné tiskové soubory.',
     'Show more': 'Zobrazit další',
     'No jobs yet': 'Zatím žádné úlohy',
@@ -401,6 +402,7 @@ const I18N = {
     'Ready to print': 'Bereit zum Drucken',
     'Earlier': 'Früher',
     'On the printer': 'Im Drucker',
+    '(print history)': '(Druckverlauf)',
     'No print files on the printer.': 'Keine Druckdateien im Drucker.',
     'Show more': 'Mehr anzeigen',
     'No jobs yet': 'Noch keine Aufträge',
@@ -1443,9 +1445,10 @@ async function viewJobs() {
     list, files));
 
   async function loadFiles() {
-    const title = (n) => h('div', { class: 'section-title' }, h('h3', { text: t('On the printer') }), n ? h('span', { class: 'count', text: String(n) }) : null);
-    let items;
-    try { items = (await api('api/printer/files')).files || []; } catch (e) {
+    let items, source;
+    const title = (n) => h('div', { class: 'section-title' }, h('h3', { text: t('On the printer') }),
+      source === 'cache' ? h('span', { class: 'muted small', text: t('(print history)') }) : null, n ? h('span', { class: 'count', text: String(n) }) : null);
+    try { const r = await api('api/printer/files'); items = r.files || []; source = r.source; } catch (e) {
       if (g === gen) put(files, title(0), note('err', 'alert', e.message));
       return;
     }

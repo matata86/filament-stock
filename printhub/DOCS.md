@@ -18,6 +18,7 @@ While a print runs, the add-on sends a live notification (progress, time left, m
 
 ## Options
 - `printer_serial`: serial number of the printer as known to ha-bambulab. Empty = the first ha-bambulab printer found in Home Assistant. Printer entities are found through the entity registry, so their entity IDs and language do not matter.
+- `printer_host`, `printer_access_code`: IP address of the printer and its LAN access code (from the printer screen). With both set, the Jobs tab lists the real content of the printer storage (read over FTPS, local network only) and prints files already on the card without uploading. Empty = the list falls back to the ha-bambulab print history.
 - `notify_service`: notify service of your phone (without `notify.`). Empty = no notifications.
 - `allowed_user_id`: ID of the HA user whose notification actions (Print, Cancel) and MakerWorld shares are accepted. Empty = the event must come from a Home Assistant administrator (any `mobile_app` device can fire an event, so the sender is checked).
 - `slicer_url`: address of the slicer API.

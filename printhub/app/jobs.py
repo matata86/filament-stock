@@ -7,7 +7,7 @@ import time
 import zipfile
 from pathlib import Path
 
-from . import ams, threemf
+from . import ams, sdcard, threemf
 from .ha_api import HAError
 from .i18n import tr
 from .makerworld.errors import MwError
@@ -160,7 +160,13 @@ class Jobs:
         return job
 
     async def create_from_printer(self, path: str) -> dict:
-        """Job for a print file already on the printer (ha-bambulab cache); a sliced 3MF goes straight to ready."""
+        """Job for a print file already on the printer (storage over FTPS, or the ha-bambulab cache); a sliced 3MF goes straight to ready."""
+        if path.startswith("/"):
+            if not self.printer.sd_mode or not sdcard.valid_path(path):
+                raise ApiError(400, tr("Invalid file path."))
+            job = self._new(display_name(path.rsplit("/", 1)[1])[:80], "printer", 1, printer_file=path, sd=True)
+            self._spawn(job["id"], self._pipeline(job["id"]))
+            return job
         fname = cache_filename(path, (await self.printer.entities()).serial)
         if not fname or not fname.lower().endswith(".3mf"):
             raise ApiError(400, tr("Invalid file path."))
@@ -359,7 +365,11 @@ class Jobs:
         job = self.jobs[jid]
         opts = job["_"]["opts"]
         try:
-            if job["source"] == "printer":  # the file is already in the ha-bambulab cache, upload only makes sure it is on the printer
+            if job.get("sd"):  # the file is already on the printer storage: no staging, no upload
+                if not sdcard.valid_path(job["printer_file"]):
+                    raise JobError(tr("Invalid file path."))
+                filepath = job["printer_file"][1:]
+            elif job["source"] == "printer":  # the file is already in the ha-bambulab cache, upload only makes sure it is on the printer
                 serial = (await self.printer.entities()).serial
                 filename = cache_filename(job["printer_file"], serial)
                 if not filename:

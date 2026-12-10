@@ -33,6 +33,7 @@ Während eines Drucks sendet das Add-on eine Live-Benachrichtigung (Fortschritt,
 | Option | Bedeutung |
 |---|---|
 | `printer_serial` | Seriennummer des Druckers, wie ha-bambulab sie kennt. Leer = der erste gefundene ha-bambulab-Drucker. Die Entitäten des Druckers werden über die Entitätsregistrierung gefunden, ihre Entity-IDs und Sprache spielen also keine Rolle. |
+| `printer_host`, `printer_access_code` | IP-Adresse des Druckers und sein LAN-Zugangscode (am Drucker-Display zu sehen). Sind beide gesetzt, zeigt die Liste „Im Drucker“ den tatsächlichen Inhalt des Druckerspeichers (Stammverzeichnis und `/cache`, per FTPS im lokalen Netz gelesen), und eine Datei, die schon auf der Karte liegt, wird ohne Hochladen gedruckt. Leer = die Liste fällt auf den Druckverlauf von ha-bambulab zurück. |
 | `notify_service` | Notify-Dienst deines Handys (ohne `notify.`). Leer = keine Benachrichtigungen. |
 | `allowed_user_id` | ID des Home-Assistant-Benutzers, dessen Aktionen aus Benachrichtigungen (Drucken, Abbrechen) und MakerWorld-Freigaben akzeptiert werden. Leer = das Ereignis muss von einem Home-Assistant-Administrator kommen (jedes `mobile_app`-Gerät kann ein Ereignis auslösen, deshalb wird der Absender geprüft). |
 | `slicer_url` | Adresse der Slicer-API. |

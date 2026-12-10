@@ -2,6 +2,12 @@ configuration:
   printer_serial:
     name: Seriennummer des Druckers
     description: Seriennummer des Druckers, wie sie die Integration ha-bambulab kennt. Leer = der erste Drucker aus ha-bambulab.
+  printer_host:
+    name: IP-Adresse des Druckers
+    description: IP-Adresse des Druckers im lokalen Netz. Zusammen mit dem Zugangscode kann der Tab Aufträge den tatsächlichen Inhalt des Druckerspeichers auflisten. Leer = die Liste nutzt den Druckverlauf von ha-bambulab.
+  printer_access_code:
+    name: Zugangscode des Druckers
+    description: LAN-Zugangscode vom Drucker-Display. Wird nur zum Lesen des Druckerspeichers per FTPS verwendet.
   notify_service:
     name: Benachrichtigungsdienst
     description: Name des notify-Dienstes (ohne "notify."), zum Beispiel mobile_app_mein_telefon. Leer = keine Benachrichtigungen.

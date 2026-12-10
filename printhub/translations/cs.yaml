@@ -2,6 +2,12 @@ configuration:
   printer_serial:
     name: Sériové číslo tiskárny
     description: Sériové číslo tiskárny tak, jak ho zná integrace ha-bambulab. Prázdné = první tiskárna z ha-bambulab.
+  printer_host:
+    name: IP adresa tiskárny
+    description: IP adresa tiskárny v místní síti. Spolu s přístupovým kódem umožní záložce Úlohy vypsat skutečný obsah úložiště tiskárny. Prázdné = seznam vychází z historie tisků ha-bambulab.
+  printer_access_code:
+    name: Přístupový kód tiskárny
+    description: Přístupový kód pro LAN zobrazený na displeji tiskárny. Používá se jen ke čtení úložiště tiskárny přes FTPS.
   notify_service:
     name: Notifikační služba
     description: Název služby notify (bez "notify."), například mobile_app_muj_telefon. Prázdné = bez notifikací.

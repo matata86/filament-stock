@@ -239,7 +239,12 @@ def printer_image(kind: str):
 
 
 async def printer_files(request: web.Request) -> web.Response:
-    return web.json_response({"files": await request.app[PRINTER].files()})
+    printer = request.app[PRINTER]
+    try:
+        files = await printer.files()
+    except PrinterError as e:
+        raise ApiError(502, str(e)) from e
+    return web.json_response({"files": files, "source": "sdcard" if printer.sd_mode else "cache"})
 
 
 async def printer_file_thumb(request: web.Request) -> web.Response:

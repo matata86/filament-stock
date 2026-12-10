@@ -23,8 +23,11 @@ backup_exclude:
   - auth.json
   - thumbs/*
   - jobs/*
+  - sdcache/*
 options:
   printer_serial: ""
+  printer_host: ""
+  printer_access_code: ""
   notify_service: ""
   allowed_user_id: ""
   slicer_url: "http://b6031654-bambu-studio-api:3000"
@@ -32,6 +35,8 @@ options:
   default_bed_leveling: true
 schema:
   printer_serial: str?
+  printer_host: str?
+  printer_access_code: password?
   notify_service: str?
   allowed_user_id: str?
   slicer_url: str

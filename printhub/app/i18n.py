@@ -82,6 +82,11 @@ CATALOG = {
     "The ha-bambulab integration does not list the printer files, update it.": (
         "Integrace ha-bambulab nevrací seznam souborů tiskárny, aktualizujte ji.",
         "Die Integration ha-bambulab liefert keine Dateiliste des Druckers, aktualisieren Sie sie."),
+    "Cannot read the printer storage: {err}": (
+        "Úložiště tiskárny nelze přečíst: {err}", "Der Speicher des Druckers kann nicht gelesen werden: {err}"),
+    "The file is not on the printer storage.": ("Soubor v úložišti tiskárny není.", "Die Datei ist nicht im Speicher des Druckers."),
+    "The printer address and access code are not set.": (
+        "Není nastavená adresa tiskárny a přístupový kód.", "Drucker-Adresse und Zugangscode sind nicht gesetzt."),
     # Home Assistant
     "Home Assistant returned HTTP {status}": ("Home Assistant vrátil HTTP {status}", "Home Assistant hat HTTP {status} zurückgegeben"),
     "Home Assistant is not reachable ({err})": ("Home Assistant není dostupný ({err})", "Home Assistant ist nicht erreichbar ({err})"),

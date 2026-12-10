@@ -33,6 +33,7 @@ Během tisku doplněk posílá živé oznámení (průběh, zbývající čas, o
 | Volba | Význam |
 |---|---|
 | `printer_serial` | Sériové číslo tiskárny, jak ho zná ha-bambulab. Prázdné = první nalezená tiskárna ha-bambulab. Entity tiskárny se hledají přes registr entit, takže na jejich ID ani jazyku nezáleží. |
+| `printer_host`, `printer_access_code` | IP adresa tiskárny a její přístupový kód pro LAN (zobrazí se na displeji tiskárny). Jsou-li zadané oba, seznam „V tiskárně“ ukazuje skutečný obsah úložiště tiskárny (kořen a `/cache`, čtení přes FTPS v místní síti) a soubor, který už na kartě je, se tiskne bez nahrávání. Prázdné = seznam se vrátí k historii tisků z ha-bambulab. |
 | `notify_service` | Služba notify tvého telefonu (bez `notify.`). Prázdné = žádná oznámení. |
 | `allowed_user_id` | ID uživatele Home Assistantu, jehož akce z oznámení (Tisknout, Zrušit) a sdílení z MakerWorldu se přijmou. Prázdné = událost musí přijít od správce Home Assistantu (událost může vyvolat jakékoli zařízení `mobile_app`, proto se kontroluje odesílatel). |
 | `slicer_url` | Adresa API slicera. |

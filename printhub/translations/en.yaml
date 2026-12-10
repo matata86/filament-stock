@@ -2,6 +2,12 @@ configuration:
   printer_serial:
     name: Printer serial number
     description: Serial number of the printer as known to the ha-bambulab integration. Empty = the first ha-bambulab printer.
+  printer_host:
+    name: Printer IP address
+    description: IP address of the printer in the local network. Together with the access code it lets the Jobs tab list the real content of the printer storage. Empty = the list uses the ha-bambulab print history.
+  printer_access_code:
+    name: Printer access code
+    description: LAN access code shown on the printer screen. Used only for reading the printer storage over FTPS.
   notify_service:
     name: Notification service
     description: Name of the notify service (without "notify."), for example mobile_app_my_phone. Empty = no notifications.

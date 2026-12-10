@@ -1,5 +1,6 @@
 """Printer side: printer state, staging files into the ha-bambulab cache, upload and print start."""
 import asyncio
+import hashlib
 import logging
 import shutil
 import time
@@ -8,7 +9,7 @@ import zipfile
 from pathlib import Path
 from urllib.parse import quote
 
-from . import threemf
+from . import sdcard, threemf
 from .ams import load_slots
 from .entities import PrinterEntities, Registry
 from .ha_api import HA, HAError
@@ -45,6 +46,13 @@ class Printer:
         self.cfg = cfg
         self.ha = ha
         self.reg = Registry(cfg, ha)
+        self._sd_index: dict[str, dict] = {}  # path -> listing entry of the last printer storage listing
+        self._sd_fill = asyncio.Lock()  # one cache fill at a time, a second request finds the file ready
+
+    @property
+    def sd_mode(self) -> bool:
+        """True when the printer storage is read over FTPS (host and access code set), else the ha-bambulab print history is used."""
+        return bool(self.cfg.printer_host and self.cfg.printer_access_code)
 
     async def entities(self) -> PrinterEntities:
         """The printer and its entities from the HA registries (raises HAError/NoPrinter)."""
@@ -112,8 +120,44 @@ class Printer:
     async def device_id(self) -> str:
         return (await self.entities()).device_id
 
+    async def _sd(self, coro):
+        try:
+            return await coro
+        except sdcard.SdError as e:
+            raise PrinterError(str(e)) from e
+
+    async def _sd_entry(self, path: str) -> dict:
+        if not self.sd_mode:
+            raise PrinterError(tr("The printer address and access code are not set."))
+        if not sdcard.valid_path(path):
+            raise PrinterError(tr("Invalid file path."))
+        if path not in self._sd_index:  # e.g. after a restart
+            await self.files()
+        if path not in self._sd_index:
+            raise PrinterError(tr("The file is not on the printer storage."))
+        return self._sd_index[path]
+
+    def _sd_stem(self, e: dict) -> Path:
+        key = hashlib.sha1(f"{e['path']}|{e['size']}|{e['modified']}".encode()).hexdigest()[:20]
+        return self.cfg.sdcache_dir / key
+
+    async def _sd_local(self, e: dict) -> Path:
+        """The 3MF of a storage file in the local cache (downloaded when missing)."""
+        local = self._sd_stem(e).with_suffix(".3mf")
+        async with self._sd_fill:
+            if not local.exists():
+                local.parent.mkdir(parents=True, exist_ok=True)
+                await self._sd(sdcard.download(self.cfg.printer_host, self.cfg.printer_access_code, e["path"], local))
+                await asyncio.to_thread(sdcard.prune, local.parent)
+        return local
+
     async def files(self) -> list[dict]:
-        """Print files cached by ha-bambulab (newest first): path, name, size, modified, thumb (thumbnail path or None)."""
+        """Print files (newest first): path, name, size, modified, thumb (key of the thumbnail proxy or None).
+        From the printer storage when host and access code are set, else cached by ha-bambulab."""
+        if self.sd_mode:
+            items = await self._sd(sdcard.list_files(self.cfg.printer_host, self.cfg.printer_access_code))
+            self._sd_index = {i["path"]: i for i in items}
+            return [{**i, "thumb": i["path"]} for i in items]
         serial = (await self.entities()).serial
         data = await self.ha.get_json(f"bambu_lab/print_history?serial={quote(serial)}")
         if not isinstance(data, dict):
@@ -128,12 +172,24 @@ class Printer:
         return out
 
     async def file_image(self, path: str) -> tuple[bytes, str]:
-        """Thumbnail of a cached print file through the HA proxy (path must be in this printer's cache)."""
+        """Thumbnail of a print file: from the 3MF on the printer storage, or through the HA proxy (path must be in this printer's cache)."""
+        if path.startswith("/"):
+            e = await self._sd_entry(path)
+            png = self._sd_stem(e).with_suffix(".png")
+            if not png.exists():
+                local = await self._sd_local(e)
+                if not await asyncio.to_thread(sdcard.png_of, local, png):
+                    raise HAError(tr("Preview not available."), 404)
+            return png.read_bytes(), "image/png"
         if not cache_filename(path, (await self.entities()).serial):
             raise PrinterError(tr("Invalid file path."))
         return await self.ha.get_bytes(f"bambu_lab/file_cache/{quote(path)}")
 
     async def download(self, path: str, dest: Path) -> int:
+        if path.startswith("/"):  # printer storage: copy from the local cache, downloaded over FTPS when missing
+            local = await self._sd_local(await self._sd_entry(path))
+            await asyncio.to_thread(shutil.copyfile, local, dest)
+            return dest.stat().st_size
         if not cache_filename(path, (await self.entities()).serial):
             raise PrinterError(tr("Invalid file path."))
         return await self.ha.download(f"bambu_lab/file_cache/{quote(path)}", dest)

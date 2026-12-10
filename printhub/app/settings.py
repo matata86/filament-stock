@@ -16,6 +16,8 @@ class Settings:
     port: int
     allowed_sources: frozenset
     printer_serial: str  # '' = first ha-bambulab printer
+    printer_host: str  # IP of the printer; with the access code it enables listing the printer storage over FTPS
+    printer_access_code: str
     notify_service: str
     allowed_user_id: str
     slicer_url: str
@@ -29,6 +31,10 @@ class Settings:
     @property
     def jobs_dir(self) -> Path:
         return self.data_dir / "jobs"
+
+    @property
+    def sdcache_dir(self) -> Path:
+        return self.data_dir / "sdcache"
 
     @property
     def thumbs_dir(self) -> Path:
@@ -53,6 +59,8 @@ def load() -> Settings:
         port=int(os.environ.get("P2ST_PORT", "8099")),
         allowed_sources=frozenset(s.strip() for s in src.split(",") if s.strip()),
         printer_serial=str(opts.get("printer_serial") or "").strip(),
+        printer_host=str(opts.get("printer_host") or "").strip(),
+        printer_access_code=str(opts.get("printer_access_code") or "").strip(),
         notify_service=notify,
         allowed_user_id=str(opts.get("allowed_user_id") or "").strip(),
         slicer_url=str(opts.get("slicer_url") or "http://b6031654-bambu-studio-api:3000").rstrip("/"),
