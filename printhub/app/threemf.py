@@ -148,6 +148,15 @@ def count_plates(path) -> int:
         return 1
 
 
+def sliced_plates(path) -> list[int]:
+    """Plate numbers that already carry G-code (Metadata/plate_N.gcode), i.e. a pre-sliced 3MF; [] for a project."""
+    try:
+        with zipfile.ZipFile(path) as zf:
+            return sorted(int(m.group(1)) for n in zf.namelist() if (m := re.match(r"Metadata/plate_(\d+)\.gcode$", n)))
+    except zipfile.BadZipFile:
+        return []
+
+
 def plate_png(path, plate: int) -> bytes | None:
     """Thumbnail of exactly this plate from an input 3MF (no fallback to another plate)."""
     try:

@@ -170,6 +170,9 @@ const I18N = {
     'In progress': 'Právě probíhá',
     'Ready to print': 'Připraveno k tisku',
     'Earlier': 'Dříve',
+    'On the printer': 'V tiskárně',
+    'No print files on the printer.': 'V tiskárně nejsou žádné tiskové soubory.',
+    'Show more': 'Zobrazit další',
     'No jobs yet': 'Zatím žádné úlohy',
     'Open a model and press Slice, or upload your own file.': 'Otevřete model a stiskněte Slicovat, nebo nahrajte vlastní soubor.',
     'Discover models': 'Objevovat modely',
@@ -397,6 +400,9 @@ const I18N = {
     'In progress': 'Läuft gerade',
     'Ready to print': 'Bereit zum Drucken',
     'Earlier': 'Früher',
+    'On the printer': 'Im Drucker',
+    'No print files on the printer.': 'Keine Druckdateien im Drucker.',
+    'Show more': 'Mehr anzeigen',
     'No jobs yet': 'Noch keine Aufträge',
     'Open a model and press Slice, or upload your own file.': 'Öffne ein Modell und drücke Slicen, oder lade eine eigene Datei hoch.',
     'Discover models': 'Modelle entdecken',
@@ -1394,6 +1400,22 @@ function jobCard(j) {
     ACTIVE.includes(j.state) && j.state !== 'printing' ? h('div', { class: 'lbar indet' }, h('i')) : null);
 }
 
+const fmtBytes = (n) => (n == null ? '' : n >= 1048576
+  ? `${(n / 1048576).toLocaleString(LANG, { maximumFractionDigits: 1 })} MB` : `${Math.max(1, Math.round(n / 1024))} kB`);
+
+function printerFileCard(f) {
+  const ph = () => h('div', { class: 'jthumb' }, icon('layers'));
+  const meta = [fmtBytes(f.size), fmtDate(f.modified)].filter(Boolean).join(' · ');
+  const b = h('button', { type: 'button', class: 'card job', onclick: () => act(b, async () => {
+    const r = await api('api/jobs', { method: 'POST', json: { printer_file: f.path } });
+    location.hash = `#/job/${enc(r.job_id)}`;
+  }) },
+  f.thumb ? h('img', { class: 'jthumb', alt: '', loading: 'lazy', src: `api/printer/file_thumb?path=${enc(f.thumb)}`, onerror: (e) => e.target.replaceWith(ph()) }) : ph(),
+  h('div', { class: 'jmain' }, h('span', { class: 'name', text: f.name }), h('div', { class: 'meta' }, h('span', { text: meta }))),
+  icon('chevron'));
+  return b;
+}
+
 async function uploadFile(file) {
   const fd = new FormData();
   fd.append('file', file, file.name);
@@ -1407,6 +1429,7 @@ async function viewJobs() {
   const g = gen;
   const list = h('div', { class: 'list' }, [1, 2, 3].map(() => h('div', { class: 'card job' },
     h('div', { class: 'jthumb sk' }), h('div', { class: 'jmain' }, h('div', { class: 'sk sk-line', style: 'width:70%' }), h('div', { class: 'sk sk-line', style: 'width:40%' })))));
+  const files = h('div', { class: 'list' });
   const fileIn = h('input', { type: 'file', accept: '.3mf,.stl', class: 'sr', tabindex: '-1', onchange: () => {
     const f = fileIn.files[0];
     fileIn.value = '';
@@ -1417,7 +1440,22 @@ async function viewJobs() {
     h('label', { class: 'drop', tabindex: '0', onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileIn.click(); } } },
       h('span', { class: 'bubble' }, icon('upload')),
       h('span', null, h('b', { text: t('Upload 3MF or STL') }), h('span', { text: t('A file from your phone will be sliced for the P2S') })), fileIn),
-    list));
+    list, files));
+
+  async function loadFiles() {
+    const title = (n) => h('div', { class: 'section-title' }, h('h3', { text: t('On the printer') }), n ? h('span', { class: 'count', text: String(n) }) : null);
+    let items;
+    try { items = (await api('api/printer/files')).files || []; } catch (e) {
+      if (g === gen) put(files, title(0), note('err', 'alert', e.message));
+      return;
+    }
+    if (g !== gen) return;
+    let shown = 20;
+    const draw = () => put(files, title(items.length),
+      items.length ? items.slice(0, shown).map(printerFileCard) : h('p', { class: 'muted small', text: t('No print files on the printer.') }),
+      items.length > shown ? h('button', { class: 'btn tonal block', onclick: () => { shown += 20; draw(); } }, t('Show more')) : null);
+    draw();
+  }
 
   async function load() {
     let jobs;
@@ -1441,6 +1479,7 @@ async function viewJobs() {
     poll(load, jobs.some((j) => ACTIVE.includes(j.state)) ? 3000 : 10000);
   }
   load();
+  loadFiles();
 }
 
 const STEPS = [[t('Download'), 'download'], [t('Slicing'), 'sparkle'], [t('Ready'), 'check'], [t('Print'), 'printer'], [t('Done'), 'flag']];

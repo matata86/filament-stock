@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- Jobs tab: new section "On the printer" lists the print files cached by ha-bambulab (thumbnail, name, size, date, newest first, 20 at a time). Tapping one creates a job that is already sliced, so it goes straight to "Ready" (time, filament, AMS mapping) without the slicer, and prints through the usual flow. A file without G-code is sliced as usual. Needs the ha-bambulab print history service (`bambu_lab/print_history`).
+
 ## 0.6.2
 - Live print notification: "time left" is dropped from the text when the countdown is shown, and a space follows the separator before the countdown.
 

@@ -17,6 +17,8 @@ Es benötigt Home Assistant OS oder Supervised. Das Add-on ist optional: Die [In
 3. Das Add-on lädt das Modell herunter, slict es und zeigt Druckzeit, Filament und die Zuordnung zu den AMS-Slots.
 4. Der Druck startet erst, nachdem du im Panel oder mit der Schaltfläche in der Benachrichtigung bestätigt hast.
 
+Der Reiter Aufträge zeigt auch die Druckdateien, die schon im Drucker liegen (Abschnitt „Im Drucker“). Tippe auf eine Datei, um sie ohne erneutes Slicen druckbereit zu machen.
+
 Während eines Drucks sendet das Add-on eine Live-Benachrichtigung (Fortschritt, Restzeit, Modellcover), wenn `notify_service` gesetzt ist, und zeichnet eine Statuskarte unter `/media/p2s/karta.png` neu (in Home Assistant mit einer `local_file`-Kamera anzeigen, zum Beispiel in einem Bild-Widget).
 
 ## Voraussetzungen

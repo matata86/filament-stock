@@ -17,6 +17,8 @@ It needs Home Assistant OS or Supervised. The add-on is optional: the [integrati
 3. The add-on downloads the model, slices it, and shows print time, filament and the mapping to AMS slots.
 4. The print starts only after you confirm it in the panel or with the button in the notification.
 
+The Jobs tab also lists the print files already on the printer (section "On the printer"). Tap one to get it ready to print without slicing again.
+
 While a print runs, the add-on sends a live notification (progress, time left, model cover) if `notify_service` is set, and redraws a status card at `/media/p2s/karta.png` (show it in Home Assistant with a `local_file` camera, for example in a Picture widget).
 
 ## Requirements

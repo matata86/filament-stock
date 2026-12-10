@@ -18,7 +18,7 @@ from .makerworld.client import MakerWorld, normalize_instance
 from .makerworld.errors import MwError
 from .live import Live
 from .notify import EventHandlers, Notifier
-from .printer import Printer
+from .printer import Printer, PrinterError
 from .slicer import Slicer
 from .store import AuthStore, JobStore
 
@@ -223,16 +223,33 @@ async def mw_collect(request: web.Request) -> web.Response:
     return web.json_response({"ids": ids})
 
 
+def image_response(data: bytes, ctype: str, cache: str) -> web.Response:
+    return web.Response(body=data, content_type=ctype, headers={
+        "Cache-Control": cache, "X-Content-Type-Options": "nosniff", "Content-Security-Policy": "default-src 'none'; sandbox"})
+
+
 def printer_image(kind: str):
     async def handler(request: web.Request) -> web.Response:
         try:
             data, ctype = await request.app[PRINTER].image(kind)
         except HAError as e:
             raise ApiError(404, str(e)) from e
-        return web.Response(body=data, content_type=ctype, headers={
-            "Cache-Control": "no-store" if kind == "camera" else "private, max-age=300",
-            "X-Content-Type-Options": "nosniff", "Content-Security-Policy": "default-src 'none'; sandbox"})
+        return image_response(data, ctype, "no-store" if kind == "camera" else "private, max-age=300")
     return handler
+
+
+async def printer_files(request: web.Request) -> web.Response:
+    return web.json_response({"files": await request.app[PRINTER].files()})
+
+
+async def printer_file_thumb(request: web.Request) -> web.Response:
+    try:
+        data, ctype = await request.app[PRINTER].file_image(request.query.get("path", ""))
+    except PrinterError as e:
+        raise ApiError(400, str(e)) from e
+    except HAError as e:
+        raise ApiError(404, str(e)) from e
+    return image_response(data, ctype, "private, max-age=3600")
 
 
 async def thumb(request: web.Request) -> web.Response:
@@ -277,6 +294,8 @@ async def jobs_create(request: web.Request) -> web.Response:
                 Path(tmp).unlink(missing_ok=True)
         return web.json_response({"job_id": job["id"]})
     data = await body(request)
+    if data.get("printer_file"):
+        return web.json_response({"job_id": (await jobs.create_from_printer(str(data["printer_file"])))["id"]})
     design_id = int_of(data.get("design_id"), "design_id")
     instance_id = int_of(data["instance_id"], "instance_id") if data.get("instance_id") else None
     job = await jobs.create_from_design(design_id, instance_id, int_of(data.get("plate"), "plate", 1))
@@ -440,6 +459,8 @@ def create_app(cfg: settings.Settings) -> web.Application:
     r.add_get("/thumb", thumb)
     r.add_get("/api/printer/camera.jpg", printer_image("camera"))
     r.add_get("/api/printer/cover", printer_image("cover"))
+    r.add_get("/api/printer/files", printer_files)
+    r.add_get("/api/printer/file_thumb", printer_file_thumb)
     if cfg.web_dir.is_dir():
         r.add_static("/", cfg.web_dir, follow_symlinks=False)
     return app

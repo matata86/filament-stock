@@ -1,6 +1,7 @@
 """Home Assistant access through the Supervisor proxy: REST, one-shot and subscription websockets."""
 import asyncio
 import logging
+from pathlib import Path
 
 import aiohttp
 
@@ -62,6 +63,32 @@ class HA:
                 return body, ctype
         except (aiohttp.ClientError, asyncio.TimeoutError) as e:
             raise HAError(tr("Home Assistant is not reachable ({err})", err=type(e).__name__)) from e
+
+    async def get_json(self, path: str, timeout: float = 30):
+        """GET from the core API, parsed JSON (None when HA answers 404)."""
+        return await self._req("GET", f"{self.cfg.core_api}/{path}", None, timeout)
+
+    async def download(self, path: str, dest: Path, limit: int = 200 * 1024 * 1024) -> int:
+        """Stream a binary file from the core API to dest (written as .part, renamed when complete). Returns its size."""
+        part = dest.with_name(dest.name + ".part")
+        try:
+            async with self.s.get(f"{self.cfg.core_api}/{path}", headers=self._headers,
+                                  timeout=aiohttp.ClientTimeout(total=900, sock_read=60)) as r:
+                if r.status != 200:
+                    raise HAError(tr("Home Assistant returned HTTP {status}", status=r.status), r.status)
+                size = 0
+                with open(part, "wb") as f:
+                    async for chunk in r.content.iter_chunked(1 << 20):
+                        size += len(chunk)
+                        if size > limit:
+                            raise HAError(tr("The file is too large."))
+                        f.write(chunk)
+            part.replace(dest)
+            return size
+        except (aiohttp.ClientError, asyncio.TimeoutError) as e:
+            raise HAError(tr("Home Assistant is not reachable ({err})", err=type(e).__name__)) from e
+        finally:
+            part.unlink(missing_ok=True)
 
     async def call_service(self, domain: str, service: str, data: dict):
         return await self._req("POST", f"{self.cfg.core_api}/services/{domain}/{service}", data)

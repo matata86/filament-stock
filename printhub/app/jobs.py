@@ -12,7 +12,7 @@ from .ha_api import HAError
 from .i18n import tr
 from .makerworld.errors import MwError
 from .makerworld.urls import parse_link, pick_p2s_instance
-from .printer import ACTIVE_STATES, IDLE_STATES, PRINT_FAILED, PrinterError
+from .printer import ACTIVE_STATES, IDLE_STATES, PRINT_FAILED, PrinterError, cache_filename, display_name
 from .slicer import SlicerError, project_profiles
 
 log = logging.getLogger("p2st.jobs")
@@ -159,6 +159,15 @@ class Jobs:
         self._spawn(job["id"], self._pipeline(job["id"]))
         return job
 
+    async def create_from_printer(self, path: str) -> dict:
+        """Job for a print file already on the printer (ha-bambulab cache); a sliced 3MF goes straight to ready."""
+        fname = cache_filename(path, (await self.printer.entities()).serial)
+        if not fname or not fname.lower().endswith(".3mf"):
+            raise ApiError(400, tr("Invalid file path."))
+        job = self._new(display_name(fname)[:80], "printer", 1, printer_file=path)
+        self._spawn(job["id"], self._pipeline(job["id"]))
+        return job
+
     # --- pipeline --------------------------------------------------------------------------------
 
     def _input(self, jid: str) -> Path | None:
@@ -187,6 +196,14 @@ class Jobs:
 
     async def _download(self, job: dict) -> None:
         self._set(job, "downloading")
+        if job["source"] == "printer":
+            dest = self.job_dir(job["id"]) / "in.3mf"
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            await self.printer.download(job["printer_file"], dest)
+            if not zipfile.is_zipfile(dest):
+                dest.unlink(missing_ok=True)
+                raise JobError(tr("The downloaded file is not a valid 3MF."))
+            return
         design = await self.mw.design(job["design_id"])
         wanted = job["instance_id"]
         inst = next((i for i in design["instances"] if i.get("id") == wanted), None) if wanted else pick_p2s_instance(design)
@@ -204,26 +221,36 @@ class Jobs:
             dest.unlink(missing_ok=True)
             raise JobError(tr("The downloaded file is not a valid 3MF."))
 
+    async def _slots(self) -> list:
+        try:
+            return await self.printer.slots()
+        except HAError as e:
+            log.warning("AMS slots not loaded: %s", e)
+            return []
+
     async def _slice(self, job: dict) -> None:
         src = self._input(job["id"])
         is_stl = src.suffix == ".stl"
         plates = 1 if is_stl else await asyncio.to_thread(threemf.count_plates, src)
         plate = job["plate"]
+        sliced = await asyncio.to_thread(threemf.sliced_plates, src) if job["source"] == "printer" else []
+        if sliced and plate not in sliced:
+            plate = sliced[0]
         if plate < 1 or plate > plates:
             raise JobError(tr("The model has only {plates} plates, plate {plate} does not exist.", plates=plates, plate=plate))
+        out = self.job_dir(job["id"]) / "out.3mf"
+        if sliced:  # a file from the printer is already sliced: no slicer, straight to the analysis
+            await asyncio.to_thread(shutil.copyfile, src, out)
+            await self._finish(job, out, plate, await self._slots(), {}, None, plates_count=plates)
+            return
         self._set(job, "queued" if self.sem.locked() else "slicing", plates_count=plates, progress=None)
-        slots = []
-        try:
-            slots = await self.printer.slots()
-        except HAError as e:
-            log.warning("AMS slots not loaded: %s", e)
+        slots = await self._slots()
         foreign = None if is_stl else await asyncio.to_thread(threemf.foreign_settings, src)
         profiles, reslice_warn = project_profiles(foreign) if foreign else (None, None)
         filled = [s for s in slots if not s["empty"]]
         pref = next((s for s in filled if s["active"]), filled[0] if filled else None)
         async with self.sem:
             self._set(job, "slicing", progress=0)
-            out = self.job_dir(job["id"]) / "out.3mf"
             out.unlink(missing_ok=True)
             inner = asyncio.create_task(self.slicer.slice(
                 src, plate, out, request_id=f"p2st{job['id']}", filament_type=(pref or {}).get("type") or "PLA",
@@ -239,6 +266,10 @@ class Jobs:
                 if not inner.cancelled():
                     inner.exception()  # mark retrieved, the result is discarded
                 raise
+        await self._finish(job, out, plate, slots, hdr, reslice_warn)
+
+    async def _finish(self, job: dict, out: Path, plate: int, slots: list, hdr: dict, reslice_warn, **kw) -> None:
+        """Analyse a sliced 3MF (slicer output or pre-sliced file) and move the job to ready."""
         res = await asyncio.to_thread(threemf.analyse, out, plate)
         info, blocking = res["info"], list(res["blocking"])
         mapping, ams_block = (ams.auto_mapping(info["filaments"], slots) if slots else
@@ -257,7 +288,7 @@ class Jobs:
             "blocking": blocking + ams_block,
             "slice_blocking": blocking,  # cannot be fixed by choosing another AMS slot
         }
-        self._set(job, "ready", result=result, progress=100)
+        self._set(job, "ready", result=result, progress=100, plate=plate, **kw)
 
     # --- user actions ----------------------------------------------------------------------------
 
@@ -328,10 +359,17 @@ class Jobs:
         job = self.jobs[jid]
         opts = job["_"]["opts"]
         try:
-            name = job["_"]["name"]
-            serial = (await self.printer.entities()).serial
-            _, size = await asyncio.to_thread(self.printer.stage, self.job_dir(jid), name, job["plate"], serial)
-            filepath = await self.printer.upload(f"{name}.gcode.3mf", size)
+            if job["source"] == "printer":  # the file is already in the ha-bambulab cache, upload only makes sure it is on the printer
+                serial = (await self.printer.entities()).serial
+                filename = cache_filename(job["printer_file"], serial)
+                if not filename:
+                    raise JobError(tr("Invalid file path."))
+                filepath = await self.printer.upload(filename, self._input(jid).stat().st_size)
+            else:
+                name = job["_"]["name"]
+                serial = (await self.printer.entities()).serial
+                _, size = await asyncio.to_thread(self.printer.stage, self.job_dir(jid), name, job["plate"], serial)
+                filepath = await self.printer.upload(f"{name}.gcode.3mf", size)
             self._set(job, "starting")
             pstate = await self.printer.state()  # the upload can take minutes; someone else may have started a print
             if pstate not in IDLE_STATES:

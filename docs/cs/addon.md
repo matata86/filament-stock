@@ -17,6 +17,8 @@ Vyžaduje Home Assistant OS nebo Supervised. Doplněk je volitelný: [integrace]
 3. Doplněk model stáhne, naslicuje a ukáže čas tisku, filament a přiřazení ke slotům AMS.
 4. Tisk začne až po potvrzení v panelu nebo tlačítkem v oznámení.
 
+Záložka Úlohy také ukazuje tiskové soubory, které už jsou v tiskárně (sekce „V tiskárně“). Klepnutím na soubor ho připravíš k tisku bez nového slicování.
+
 Během tisku doplněk posílá živé oznámení (průběh, zbývající čas, obálka modelu), je-li nastaveno `notify_service`, a překresluje stavovou kartu v `/media/p2s/karta.png` (v Home Assistantu ji zobraz kamerou `local_file`, například ve widgetu Obrázek).
 
 ## Požadavky

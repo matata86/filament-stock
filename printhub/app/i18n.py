@@ -78,6 +78,10 @@ CATALOG = {
         "Nahrání souboru do tiskárny vrátilo neočekávanou odpověď ({status}).",
         "Das Hochladen der Datei zum Drucker lieferte eine unerwartete Antwort ({status})."),
     "Preview not available.": ("Náhled není k dispozici.", "Vorschau nicht verfügbar."),
+    "Invalid file path.": ("Neplatná cesta k souboru.", "Ungültiger Dateipfad."),
+    "The ha-bambulab integration does not list the printer files, update it.": (
+        "Integrace ha-bambulab nevrací seznam souborů tiskárny, aktualizujte ji.",
+        "Die Integration ha-bambulab liefert keine Dateiliste des Druckers, aktualisieren Sie sie."),
     # Home Assistant
     "Home Assistant returned HTTP {status}": ("Home Assistant vrátil HTTP {status}", "Home Assistant hat HTTP {status} zurückgegeben"),
     "Home Assistant is not reachable ({err})": ("Home Assistant není dostupný ({err})", "Home Assistant ist nicht erreichbar ({err})"),

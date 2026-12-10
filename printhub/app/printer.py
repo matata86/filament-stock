@@ -3,8 +3,10 @@ import asyncio
 import logging
 import shutil
 import time
+import re
 import zipfile
 from pathlib import Path
+from urllib.parse import quote
 
 from . import threemf
 from .ams import load_slots
@@ -21,6 +23,21 @@ PRINT_FAILED = "The print failed on the printer."  # live.py announces it; the j
 
 class PrinterError(Exception):
     pass
+
+
+def display_name(filename: str) -> str:
+    """'537447-tuya_magnet01.gcode.3mf' -> 'tuya_magnet01' (size prefix and suffix of the ha-bambulab cache name removed)."""
+    name = re.sub(r"(\.gcode)?\.3mf$", "", filename, flags=re.I)
+    return re.sub(r"^\d+-", "", name) or filename
+
+
+def cache_filename(path: str, serial: str) -> str | None:
+    """File name when path is a file directly in this printer's ha-bambulab print cache, else None (traversal, other folders)."""
+    prefix = f"{serial}/prints/cache/"
+    name = path[len(prefix):] if path.startswith(prefix) else ""
+    if not name or "/" in name or "\\" in name or ".." in name or not name.isprintable():
+        return None
+    return name
 
 
 class Printer:
@@ -94,6 +111,32 @@ class Printer:
 
     async def device_id(self) -> str:
         return (await self.entities()).device_id
+
+    async def files(self) -> list[dict]:
+        """Print files cached by ha-bambulab (newest first): path, name, size, modified, thumb (thumbnail path or None)."""
+        serial = (await self.entities()).serial
+        data = await self.ha.get_json(f"bambu_lab/print_history?serial={quote(serial)}")
+        if not isinstance(data, dict):
+            raise HAError(tr("The ha-bambulab integration does not list the printer files, update it."))
+        out = []
+        for f in data.get("files") or []:
+            fname = cache_filename(str(f.get("path") or ""), serial)
+            if not fname or not fname.lower().endswith(".3mf"):
+                continue
+            out.append({"path": f["path"], "name": display_name(fname), "size": f.get("size"), "modified": f.get("modified"),
+                        "thumb": f.get("thumbnail_path") or None})
+        return out
+
+    async def file_image(self, path: str) -> tuple[bytes, str]:
+        """Thumbnail of a cached print file through the HA proxy (path must be in this printer's cache)."""
+        if not cache_filename(path, (await self.entities()).serial):
+            raise PrinterError(tr("Invalid file path."))
+        return await self.ha.get_bytes(f"bambu_lab/file_cache/{quote(path)}")
+
+    async def download(self, path: str, dest: Path) -> int:
+        if not cache_filename(path, (await self.entities()).serial):
+            raise PrinterError(tr("Invalid file path."))
+        return await self.ha.download(f"bambu_lab/file_cache/{quote(path)}", dest)
 
     def cache_dir(self, serial: str) -> Path:
         return self.cfg.media_dir / "ha-bambulab" / serial / "prints" / "cache"

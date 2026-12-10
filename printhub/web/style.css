@@ -365,6 +365,7 @@ button.tag:hover, button.tag:focus-visible { background: var(--accent-soft); col
 .job .err-t { font-size: .8rem; color: var(--err-fg); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .job .lbar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; border-radius: 0; }
 .job > .ico { color: var(--muted); }
+button.job { width: 100%; font: inherit; text-align: left; cursor: pointer; }
 .list { display: flex; flex-direction: column; gap: 10px; }
 
 /* job detail */
